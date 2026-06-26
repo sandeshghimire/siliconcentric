@@ -1,0 +1,220 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useLayoutState } from "./LayoutContext";
+import { ProductDiagram } from "./diagrams/ProductDiagram";
+import type { ContentSection } from "@/lib/content";
+
+interface ScrollerProps {
+    id: string;
+    name: string;
+    tagline: string;
+    accent: string;
+    counterBase: number;
+    sections: ContentSection[];
+    brochureUrl: string;
+    powerpointUrl: string;
+}
+
+export default function Scroller({
+    name,
+    tagline,
+    accent,
+    counterBase,
+    sections,
+    brochureUrl,
+    powerpointUrl,
+}: ScrollerProps) {
+    const { activeStage, setActiveStage, setScrollProgress, setTotalStages } =
+        useLayoutState();
+    const containerRef = useRef<HTMLDivElement>(null);
+    const reducedMotion = useReducedMotion();
+
+    const total = sections.length;
+
+    // Publish the slide count so the status line / progress chrome can read it.
+    useEffect(() => {
+        setTotalStages(total);
+    }, [total, setTotalStages]);
+
+    // Mirror activeStage in a ref so the scroll listener reads the latest value
+    // without re-binding on every stage change.
+    const activeStageRef = useRef(activeStage);
+    useEffect(() => {
+        activeStageRef.current = activeStage;
+    }, [activeStage]);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        const handleScroll = () => {
+            const { scrollTop, scrollHeight, clientHeight } = container;
+            const denom = scrollHeight - clientHeight;
+            const progress = denom > 0 ? (scrollTop / denom) * 100 : 0;
+            setScrollProgress(Math.min(Math.max(progress, 0), 100));
+
+            const slideHeight = clientHeight;
+            const currentSlide = Math.round(scrollTop / slideHeight) + 1;
+            const boundedSlide = Math.min(Math.max(currentSlide, 1), total);
+
+            if (boundedSlide !== activeStageRef.current) {
+                setActiveStage(boundedSlide);
+            }
+        };
+
+        container.addEventListener("scroll", handleScroll);
+        return () => container.removeEventListener("scroll", handleScroll);
+    }, [setActiveStage, setScrollProgress, total]);
+
+    // Relax strict scroll-snap on short viewports.
+    const [relaxSnap, setRelaxSnap] = useState(false);
+    useEffect(() => {
+        const check = () => setRelaxSnap(window.innerHeight < 700);
+        check();
+        window.addEventListener("resize", check);
+        return () => window.removeEventListener("resize", check);
+    }, []);
+
+    return (
+        <main id="main" className="relative w-full h-screen overflow-hidden bg-[#faf9f5]">
+            <div
+                ref={containerRef}
+                className="scroll-container w-full h-full relative z-10"
+                style={relaxSnap ? { scrollSnapType: "y proximity" } : undefined}
+            >
+                {sections.map((section, i) => {
+                    const stage = i + 1;
+                    const bullets = section.bullets ?? [];
+                    // Alternate columns: odd stages = text left / diagram right.
+                    const diagramFirst = stage % 2 === 0;
+                    const counterLabel = `${String(stage + counterBase).padStart(2, "0")} / ${String(
+                        counterBase + total
+                    ).padStart(2, "0")}`;
+
+                    return (
+                        <div
+                            key={stage}
+                            id={`slide-${stage}`}
+                            className="scroll-slide w-full min-h-screen flex items-center px-6 md:px-16 lg:px-24 py-16"
+                        >
+                            <div className={`grid grid-cols-1 ${diagramFirst ? "lg:grid-cols-[35fr_65fr]" : "lg:grid-cols-[65fr_35fr]"} w-full max-w-[1536px] mx-auto items-center gap-10 lg:gap-12`}>
+                                {/* Text column */}
+                                <div
+                                    className={`flex flex-col gap-5 w-full relative z-20 ${diagramFirst ? "lg:order-2" : "lg:order-1"
+                                        }`}
+                                >
+                                    <motion.span
+                                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: false, amount: 0.35 }}
+                                        transition={{ duration: reducedMotion ? 0 : 0.4, ease: "easeOut" }}
+                                        className="font-mono text-[11px] tracking-[0.18em] uppercase"
+                                        style={{ color: accent }}
+                                    >
+                                        {name} — {tagline} · {counterLabel}
+                                    </motion.span>
+
+                                    <motion.h2
+                                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: false, amount: 0.35 }}
+                                        transition={{ duration: reducedMotion ? 0 : 0.5, ease: "easeOut" }}
+                                        className="font-display font-medium text-3xl md:text-4xl lg:text-5xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
+                                        style={{ fontVariationSettings: "'opsz' 36" }}
+                                    >
+                                        {section.name}
+                                    </motion.h2>
+
+                                    {section.description && (
+                                        <motion.p
+                                            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: false, amount: 0.35 }}
+                                            transition={{
+                                                duration: reducedMotion ? 0 : 0.5,
+                                                delay: reducedMotion ? 0 : 0.15,
+                                                ease: "easeOut",
+                                            }}
+                                            className="font-display italic font-normal text-xl md:text-2xl text-[#6f6c66] max-w-xl leading-[1.35]"
+                                        >
+                                            {section.description}
+                                        </motion.p>
+                                    )}
+
+                                    {bullets.length > 0 && (
+                                        <ul className="flex flex-col gap-3 max-w-xl mt-2">
+                                            {bullets.slice(0, 5).map((bullet, idx) => (
+                                                <motion.li
+                                                    key={`${stage}-${idx}`}
+                                                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                                                    whileInView={{ opacity: 1, y: 0 }}
+                                                    viewport={{ once: false, amount: 0.35 }}
+                                                    transition={{
+                                                        duration: reducedMotion ? 0 : 0.4,
+                                                        delay: reducedMotion ? 0 : 0.2 + idx * 0.08,
+                                                        ease: "easeOut",
+                                                    }}
+                                                    className="flex items-start gap-3.5 text-[17px] text-[#1f1e1c] font-sans leading-[1.6]"
+                                                >
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="mt-[14px] block w-1.5 h-1.5 rounded-full shrink-0"
+                                                        style={{ backgroundColor: accent }}
+                                                    />
+                                                    <span>{bullet}</span>
+                                                </motion.li>
+                                            ))}
+                                        </ul>
+                                    )}
+
+                                    {stage === 1 && (
+                                        <motion.div
+                                            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: false, amount: 0.35 }}
+                                            transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
+                                            className="mt-6 flex flex-wrap items-center gap-4"
+                                        >
+                                            <a
+                                                href={brochureUrl}
+                                                download
+                                                className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 text-white transition-all duration-200 rounded-[3px]"
+                                                style={{ backgroundColor: accent, borderColor: accent }}
+                                            >
+                                                Download brochure
+                                                <span aria-hidden="true" className="text-[15px] leading-none">↓</span>
+                                            </a>
+                                            <a
+                                                href={powerpointUrl}
+                                                download
+                                                className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:text-white"
+                                                style={{ borderColor: accent }}
+                                            >
+                                                Download slides
+                                                <span aria-hidden="true" className="text-[15px] leading-none">↓</span>
+                                            </a>
+                                        </motion.div>
+                                    )}
+                                </div>
+
+                                {/* Diagram column */}
+                                <motion.div
+                                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: false, amount: 0.3 }}
+                                    transition={{ duration: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
+                                    className={`w-full aspect-[4/3] relative z-10 flex items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
+                                        }`}
+                                >
+                                    <ProductDiagram accent={accent} index={i} />
+                                </motion.div>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </main>
+    );
+}
