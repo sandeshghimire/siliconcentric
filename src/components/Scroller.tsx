@@ -99,10 +99,13 @@ export default function Scroller({
                             id={`slide-${stage}`}
                             className="scroll-slide w-full min-h-screen flex items-center px-6 md:px-16 lg:px-24 py-16"
                         >
-                            <div className={`grid grid-cols-1 ${diagramFirst ? "lg:grid-cols-[35fr_65fr]" : "lg:grid-cols-[65fr_35fr]"} w-full max-w-[1536px] mx-auto items-center gap-10 lg:gap-12`}>
-                                {/* Text column */}
+                            <div className="flex flex-col lg:flex-row items-center justify-center w-full max-w-[1536px] mx-auto gap-10 lg:gap-16">
+                                {/* Text column. Both columns are capped to
+                                  their natural width and the pair is centered,
+                                  so swapping the order per slide mirrors the
+                                  layout without shifting it left or right. */}
                                 <div
-                                    className={`flex flex-col gap-5 w-full relative z-20 ${diagramFirst ? "lg:order-2" : "lg:order-1"
+                                    className={`flex flex-col gap-5 w-full lg:w-auto lg:flex-[0_1_36rem] lg:max-w-xl relative z-20 ${diagramFirst ? "lg:order-2" : "lg:order-1"
                                         }`}
                                 >
                                     <motion.span
@@ -205,7 +208,7 @@ export default function Scroller({
                                     whileInView={{ opacity: 1, scale: 1 }}
                                     viewport={{ once: false, amount: 0.3 }}
                                     transition={{ duration: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
-                                    className={`w-full aspect-[4/3] relative z-10 flex items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
+                                    className={`w-full lg:w-auto lg:flex-[0_1_40rem] lg:max-w-[40rem] aspect-[4/3] relative z-10 flex items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
                                         }`}
                                 >
                                     <ProductDiagram accent={accent} index={i} />
