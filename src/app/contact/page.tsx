@@ -35,7 +35,7 @@ export default function ContactPage() {
                 </div>
 
                 <h1
-                    className="animate-enter font-display font-medium text-4xl md:text-5xl lg:text-6xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
+                    className="animate-enter font-display font-semibold text-4xl md:text-5xl lg:text-6xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
                     style={{ fontVariationSettings: "'opsz' 36", animationDelay: "0.08s" }}
                 >
                     Tell us what you&apos;re building.

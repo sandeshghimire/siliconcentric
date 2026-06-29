@@ -41,6 +41,7 @@ body {
     background-color: #faf9f5;
     color: #1f1e1c;
     font-family: var(--font-sans);
+    font-weight: 500;
     overflow-x: hidden;
     height: 100%;
     font-feature-settings: "ss01", "cv11";

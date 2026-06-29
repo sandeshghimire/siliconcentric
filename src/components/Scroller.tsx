@@ -124,7 +124,7 @@ export default function Scroller({
                                         whileInView={{ opacity: 1, y: 0 }}
                                         viewport={{ once: false, amount: 0.35 }}
                                         transition={{ duration: reducedMotion ? 0 : 0.5, ease: "easeOut" }}
-                                        className="font-display font-medium text-3xl md:text-4xl lg:text-5xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
+                                        className="font-display font-semibold text-3xl md:text-4xl lg:text-5xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
                                         style={{ fontVariationSettings: "'opsz' 36" }}
                                     >
                                         {section.name}
