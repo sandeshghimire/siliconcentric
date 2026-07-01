@@ -202,13 +202,17 @@ export default function Scroller({
                                     )}
                                 </div>
 
-                                {/* Diagram column */}
+                                {/* Diagram column — hidden on mobile/tablet.
+                                  Animated diagrams add weight and motion that
+                                  don't earn their keep on small screens; only
+                                  the text column renders below the lg
+                                  breakpoint. */}
                                 <motion.div
                                     initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
                                     whileInView={{ opacity: 1, scale: 1 }}
                                     viewport={{ once: false, amount: 0.3 }}
                                     transition={{ duration: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
-                                    className={`w-full lg:w-auto lg:flex-[0_1_40rem] lg:max-w-[40rem] aspect-[4/3] relative z-10 flex items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
+                                    className={`hidden lg:flex lg:flex-[0_1_40rem] lg:max-w-[40rem] aspect-[4/3] relative z-10 items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
                                         }`}
                                 >
                                     <ProductDiagram accent={accent} index={i} />
