@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLayoutState } from "./LayoutContext";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { products, accentForId } from "@/data/products";
 
 interface NavItem {
@@ -27,11 +27,21 @@ const navItems: NavItem[] = [
 
 export default function Nav() {
     const { platformId } = useLayoutState();
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // Active accent of the CURRENT page we are on. Falls back to the neutral
     // brand ink on the home / non-product pages (the SiliconCentric brand link
     // covers home).
     const currentAccent = accentForId(platformId);
+
+    // Close the mobile menu on every route change, so navigating never leaves
+    // it stuck open over the new page. platformId is derived from the URL, so
+    // mirroring its change into local menu state here is a legitimate
+    // external-system sync, not a cascading render.
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setIsMenuOpen(false);
+    }, [platformId]);
 
     return (
         <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#e8e3d8] bg-[#faf9f5]/80 backdrop-blur-md px-6 md:px-12 py-3 select-none">
@@ -49,8 +59,8 @@ export default function Nav() {
                     />
                 </Link>
 
-                {/* Navigation Items */}
-                <nav aria-label="Primary" className="flex items-center gap-2 lg:gap-6">
+                {/* Desktop navigation — full inline row, lg and up only. */}
+                <nav aria-label="Primary" className="hidden lg:flex items-center gap-2 lg:gap-6">
                     {navItems.map((item) => {
                         const isActive = platformId === item.id;
 
@@ -81,7 +91,74 @@ export default function Nav() {
                         );
                     })}
                 </nav>
+
+                {/* Mobile menu toggle — below lg only. A 44px touch target
+                  hamburger that animates into an X while the panel is open. */}
+                <button
+                    type="button"
+                    onClick={() => setIsMenuOpen((open) => !open)}
+                    aria-expanded={isMenuOpen}
+                    aria-controls="mobile-nav-panel"
+                    aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                    className="lg:hidden flex flex-col items-center justify-center w-11 h-11 -mr-2 gap-[5px]"
+                >
+                    <span
+                        aria-hidden="true"
+                        className={`block h-[1.5px] w-6 bg-[#1f1e1c] transition-transform duration-200 ${isMenuOpen ? "translate-y-[6.5px] rotate-45" : ""
+                            }`}
+                    />
+                    <span
+                        aria-hidden="true"
+                        className={`block h-[1.5px] w-6 bg-[#1f1e1c] transition-opacity duration-150 ${isMenuOpen ? "opacity-0" : "opacity-100"
+                            }`}
+                    />
+                    <span
+                        aria-hidden="true"
+                        className={`block h-[1.5px] w-6 bg-[#1f1e1c] transition-transform duration-200 ${isMenuOpen ? "-translate-y-[6.5px] -rotate-45" : ""
+                            }`}
+                    />
+                </button>
             </div>
+
+            {/* Mobile navigation panel — stacked links, only in the DOM while open. */}
+            <AnimatePresence>
+                {isMenuOpen && (
+                    <motion.nav
+                        id="mobile-nav-panel"
+                        aria-label="Primary"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        className="lg:hidden overflow-hidden border-t border-[#e8e3d8] mt-3 -mx-6 md:-mx-12"
+                    >
+                        <div className="flex flex-col px-6 md:px-12 py-1">
+                            {navItems.map((item) => {
+                                const isActive = platformId === item.id;
+                                return (
+                                    <Link
+                                        key={item.id}
+                                        href={item.href}
+                                        aria-current={isActive ? "page" : undefined}
+                                        onClick={() => setIsMenuOpen(false)}
+                                        className={`font-display font-medium text-base py-3 min-h-[44px] flex items-center justify-between gap-3 border-b border-[#e8e3d8] last:border-b-0 tracking-tight transition-colors duration-200 ${isActive ? "text-[#1f1e1c]" : "text-[#1f1e1c]/70"
+                                            }`}
+                                    >
+                                        <span>{item.name}</span>
+                                        {isActive && (
+                                            <span
+                                                aria-hidden="true"
+                                                className="w-1.5 h-1.5 rounded-full inline-block shrink-0"
+                                                style={{ backgroundColor: item.accent }}
+                                            />
+                                        )}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </motion.nav>
+                )}
+            </AnimatePresence>
         </header>
     );
 }
