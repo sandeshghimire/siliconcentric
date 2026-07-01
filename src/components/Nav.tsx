@@ -87,7 +87,7 @@ export default function Nav() {
                                     href={item.href}
                                     aria-current={isActive ? "page" : undefined}
                                     aria-label={item.chipLabel ? `${item.name} — ${item.chipLabel}` : item.name}
-                                    className="font-display font-medium text-[15px] transition-colors duration-200 block text-[#1f1e1c] hover:text-[#1f1e1c]/70 px-3 py-2 min-h-[44px] flex items-center tracking-tight whitespace-nowrap"
+                                    className="font-display font-semibold text-[15px] transition-colors duration-200 block text-[#1f1e1c] hover:text-[#1f1e1c]/70 px-3 py-2 min-h-[44px] flex items-center tracking-tight whitespace-nowrap"
                                 >
                                     {item.name}
                                 </Link>
@@ -159,7 +159,7 @@ export default function Nav() {
                                         href={item.href}
                                         aria-current={isActive ? "page" : undefined}
                                         onClick={() => setIsMenuOpen(false)}
-                                        className={`font-display font-medium text-base py-3 min-h-[44px] flex items-center justify-between gap-3 border-b border-[#e8e3d8] last:border-b-0 tracking-tight transition-colors duration-200 ${isActive ? "text-[#1f1e1c]" : "text-[#1f1e1c]/70"
+                                        className={`font-display font-semibold text-base py-3 min-h-[44px] flex items-center justify-between gap-3 border-b border-[#e8e3d8] last:border-b-0 tracking-tight transition-colors duration-200 ${isActive ? "text-[#1f1e1c]" : "text-[#1f1e1c]/70"
                                             }`}
                                     >
                                         <span>{item.name}</span>

@@ -192,7 +192,7 @@ export default function Scroller({
                                             className="mt-5 flex flex-wrap items-center gap-4"
                                         >
                                             <a
-                                                href={brochureUrl}
+                                                href={`${brochureUrl}#zoom=150`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 text-white shadow-sm transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
@@ -202,7 +202,7 @@ export default function Scroller({
                                                 <span aria-hidden="true" className="text-[15px] leading-none">↗</span>
                                             </a>
                                             <a
-                                                href={powerpointUrl}
+                                                href={`${powerpointUrl}#zoom=150`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
