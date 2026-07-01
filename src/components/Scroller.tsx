@@ -97,15 +97,15 @@ export default function Scroller({
                         <div
                             key={stage}
                             id={`slide-${stage}`}
-                            className="scroll-slide w-full min-h-screen flex items-center px-6 md:px-16 lg:px-24 py-16"
+                            className="scroll-slide w-full min-h-screen flex items-center px-6 md:px-14 lg:px-20 py-12"
                         >
-                            <div className="flex flex-col lg:flex-row items-center justify-center w-full max-w-[1536px] mx-auto gap-10 lg:gap-16">
+                            <div className="flex flex-col lg:flex-row items-center justify-center w-full max-w-[1536px] mx-auto gap-8 lg:gap-14">
                                 {/* Text column. Both columns are capped to
                                   their natural width and the pair is centered,
                                   so swapping the order per slide mirrors the
                                   layout without shifting it left or right. */}
                                 <div
-                                    className={`flex flex-col gap-5 w-full lg:w-auto lg:flex-[0_1_36rem] lg:max-w-xl relative z-20 ${diagramFirst ? "lg:order-2" : "lg:order-1"
+                                    className={`flex flex-col gap-4 w-full lg:w-auto lg:flex-[0_1_36rem] lg:max-w-xl relative z-20 ${diagramFirst ? "lg:order-2" : "lg:order-1"
                                         }`}
                                 >
                                     <motion.span
@@ -147,7 +147,7 @@ export default function Scroller({
                                     )}
 
                                     {bullets.length > 0 && (
-                                        <ul className="flex flex-col gap-3 max-w-xl mt-2">
+                                        <ul className="flex flex-col gap-2.5 max-w-xl mt-1">
                                             {bullets.slice(0, 5).map((bullet, idx) => (
                                                 <motion.li
                                                     key={`${stage}-${idx}`}
@@ -159,7 +159,7 @@ export default function Scroller({
                                                         delay: reducedMotion ? 0 : 0.2 + idx * 0.08,
                                                         ease: "easeOut",
                                                     }}
-                                                    className="flex items-start gap-3.5 text-[17px] text-[#1f1e1c] font-sans leading-[1.6]"
+                                                    className="flex items-start gap-3 text-[17px] text-[#1f1e1c] font-sans leading-[1.6]"
                                                 >
                                                     <span
                                                         aria-hidden="true"
@@ -178,12 +178,12 @@ export default function Scroller({
                                             whileInView={{ opacity: 1, y: 0 }}
                                             viewport={{ once: false, amount: 0.35 }}
                                             transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
-                                            className="mt-6 flex flex-wrap items-center gap-4"
+                                            className="mt-5 flex flex-wrap items-center gap-4"
                                         >
                                             <a
                                                 href={brochureUrl}
                                                 download
-                                                className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 text-white transition-all duration-200 rounded-[3px]"
+                                                className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 text-white shadow-sm transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
                                                 style={{ backgroundColor: accent, borderColor: accent }}
                                             >
                                                 Download brochure
@@ -192,7 +192,7 @@ export default function Scroller({
                                             <a
                                                 href={powerpointUrl}
                                                 download
-                                                className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:text-white"
+                                                className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
                                                 style={{ borderColor: accent }}
                                             >
                                                 Download slides
@@ -212,7 +212,7 @@ export default function Scroller({
                                     whileInView={{ opacity: 1, scale: 1 }}
                                     viewport={{ once: false, amount: 0.3 }}
                                     transition={{ duration: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
-                                    className={`hidden lg:flex lg:flex-[0_1_40rem] lg:max-w-[40rem] aspect-[4/3] relative z-10 items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
+                                    className={`hidden lg:flex lg:flex-[0_1_40rem] lg:max-w-[40rem] aspect-[4/3] relative z-10 items-center justify-center drop-shadow-[0_30px_60px_-30px_rgba(31,30,28,0.35)] ${diagramFirst ? "lg:order-1" : "lg:order-2"
                                         }`}
                                 >
                                     <ProductDiagram accent={accent} index={i} />
