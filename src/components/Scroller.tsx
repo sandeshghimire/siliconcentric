@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLayoutState } from "./LayoutContext";
 import { ProductDiagram } from "./diagrams/ProductDiagram";
+import { useTheme } from "@/hooks/useTheme";
 import type { ContentSection } from "@/lib/content";
 
 interface ScrollerProps {
@@ -18,9 +19,10 @@ interface ScrollerProps {
 }
 
 export default function Scroller({
+    id,
     name,
     tagline,
-    accent,
+    accent: accentProp,
     counterBase,
     sections,
     brochureUrl,
@@ -30,6 +32,15 @@ export default function Scroller({
         useLayoutState();
     const containerRef = useRef<HTMLDivElement>(null);
     const reducedMotion = useReducedMotion();
+
+    // Live brand colors from /public/themes.yaml; the accent prop (from
+    // products.ts, passed down by each page.tsx) is only the fallback used
+    // until the fetch resolves or if themes.yaml omits this id. `main` drives
+    // the primary elements (eyebrow, bullets, primary button); `accent` is
+    // the secondary "pop" color (secondary button).
+    const theme = useTheme(id, { main: accentProp, accent: accentProp });
+    const accent = theme.main;
+    const popAccent = theme.accent;
 
     const total = sections.length;
 
@@ -182,21 +193,23 @@ export default function Scroller({
                                         >
                                             <a
                                                 href={brochureUrl}
-                                                download
+                                                target="_blank"
+                                                rel="noopener noreferrer"
                                                 className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 text-white shadow-sm transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
                                                 style={{ backgroundColor: accent, borderColor: accent }}
                                             >
-                                                Download brochure
-                                                <span aria-hidden="true" className="text-[15px] leading-none">↓</span>
+                                                View brochure
+                                                <span aria-hidden="true" className="text-[15px] leading-none">↗</span>
                                             </a>
                                             <a
                                                 href={powerpointUrl}
-                                                download
+                                                target="_blank"
+                                                rel="noopener noreferrer"
                                                 className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
-                                                style={{ borderColor: accent }}
+                                                style={{ borderColor: popAccent }}
                                             >
-                                                Download slides
-                                                <span aria-hidden="true" className="text-[15px] leading-none">↓</span>
+                                                View slides
+                                                <span aria-hidden="true" className="text-[15px] leading-none">↗</span>
                                             </a>
                                         </motion.div>
                                     )}

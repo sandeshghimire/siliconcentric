@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLayoutState } from "./LayoutContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { products, accentForId } from "@/data/products";
+import { useThemeMap, themeColorsFromMap } from "@/hooks/useTheme";
 
 interface NavItem {
     name: string;
@@ -29,10 +30,19 @@ export default function Nav() {
     const { platformId } = useLayoutState();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+    // Live brand colors from /public/themes.yaml, keyed by product id. Each
+    // navItem's `accent` (from products.ts) is only the fallback used until
+    // the fetch resolves or if themes.yaml omits that id.
+    const themeMap = useThemeMap();
+
     // Active accent of the CURRENT page we are on. Falls back to the neutral
     // brand ink on the home / non-product pages (the SiliconCentric brand link
     // covers home).
-    const currentAccent = accentForId(platformId);
+    const staticAccent = accentForId(platformId);
+    const currentAccent = themeColorsFromMap(themeMap, platformId, {
+        main: staticAccent,
+        accent: staticAccent,
+    }).main;
 
     // Close the mobile menu on every route change, so navigating never leaves
     // it stuck open over the new page. platformId is derived from the URL, so
@@ -63,6 +73,10 @@ export default function Nav() {
                 <nav aria-label="Primary" className="hidden lg:flex items-center gap-2 lg:gap-6">
                     {navItems.map((item) => {
                         const isActive = platformId === item.id;
+                        const itemAccent = themeColorsFromMap(themeMap, item.id, {
+                            main: item.accent,
+                            accent: item.accent,
+                        }).main;
 
                         return (
                             <div
@@ -83,7 +97,7 @@ export default function Nav() {
                                     <motion.div
                                         layoutId="activeUnderline"
                                         className="absolute bottom-0 left-0 right-0 h-[2px]"
-                                        style={{ backgroundColor: item.accent }}
+                                        style={{ backgroundColor: itemAccent }}
                                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                                     />
                                 )}
@@ -135,6 +149,10 @@ export default function Nav() {
                         <div className="flex flex-col px-6 md:px-12 py-1">
                             {navItems.map((item) => {
                                 const isActive = platformId === item.id;
+                                const itemAccent = themeColorsFromMap(themeMap, item.id, {
+                                    main: item.accent,
+                                    accent: item.accent,
+                                }).main;
                                 return (
                                     <Link
                                         key={item.id}
@@ -149,7 +167,7 @@ export default function Nav() {
                                             <span
                                                 aria-hidden="true"
                                                 className="w-1.5 h-1.5 rounded-full inline-block shrink-0"
-                                                style={{ backgroundColor: item.accent }}
+                                                style={{ backgroundColor: itemAccent }}
                                             />
                                         )}
                                     </Link>

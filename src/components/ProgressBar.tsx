@@ -3,11 +3,18 @@
 import React from "react";
 import { useLayoutState } from "./LayoutContext";
 import { accentForId } from "@/data/products";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function ProgressBar() {
     const { scrollProgress, platformId } = useLayoutState();
 
-    const accentColor = accentForId(platformId);
+    // accentForId(...) (products.ts) is only the fallback used until
+    // /public/themes.yaml loads or if it omits this id.
+    const staticAccent = accentForId(platformId);
+    const accentColor = useTheme(platformId, {
+        main: staticAccent,
+        accent: staticAccent,
+    }).main;
 
     return (
         <div className="fixed top-0 left-0 w-full h-[2px] z-[60] bg-transparent pointer-events-none">
