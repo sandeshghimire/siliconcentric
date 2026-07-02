@@ -36,7 +36,7 @@ export default function ContactForm() {
                 >
                     {/* Name */}
                     <div className="flex flex-col gap-1.5">
-                        <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6f6c66]">
+                        <label className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-[#6f6c66]">
                             Name
                         </label>
                         <input
@@ -52,7 +52,7 @@ export default function ContactForm() {
 
                     {/* Company */}
                     <div className="flex flex-col gap-1.5">
-                        <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6f6c66]">
+                        <label className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-[#6f6c66]">
                             Company
                         </label>
                         <input
@@ -68,7 +68,7 @@ export default function ContactForm() {
 
                     {/* Product Dropdown */}
                     <div className="flex flex-col gap-1.5">
-                        <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6f6c66]">
+                        <label className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-[#6f6c66]">
                             Product
                         </label>
                         <select
@@ -90,7 +90,7 @@ export default function ContactForm() {
 
                     {/* Message */}
                     <div className="flex flex-col gap-1.5">
-                        <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6f6c66]">
+                        <label className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-[#6f6c66]">
                             Message
                         </label>
                         <textarea
@@ -108,11 +108,11 @@ export default function ContactForm() {
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center gap-2 font-sans text-[15px] font-medium tracking-tight px-6 py-3 bg-[#cc785c] text-white border border-[#cc785c] hover:bg-[#b5654c] hover:border-[#b5654c] transition-all duration-200 rounded-[3px] self-start mt-2 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 bg-[#cc785c] text-white border border-[#cc785c] hover:bg-[#b5654c] hover:border-[#b5654c] transition-all duration-200 rounded-[3px] self-start mt-2 disabled:opacity-50"
                     >
                         {submitting ? "Connecting..." : "Talk to engineering"}
                         {!submitting && (
-                            <span aria-hidden="true" className="text-[15px] leading-none">
+                            <span aria-hidden="true" className="text-[0.9375rem] leading-none">
                                 →
                             </span>
                         )}
@@ -130,7 +130,7 @@ export default function ContactForm() {
                     <span className="font-mono text-sm text-[#0f7a4d] font-bold">
                         ✓ message queued
                     </span>
-                    <span className="font-mono text-[10px] text-[#6f6c66]">
+                    <span className="font-mono text-[0.625rem] text-[#6f6c66]">
                         {name} · {company} · {product}
                     </span>
                 </motion.div>

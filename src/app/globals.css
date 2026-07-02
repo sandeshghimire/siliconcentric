@@ -34,6 +34,17 @@
     color: #1f1e1c;
 }
 
+/* Fluid root font-size: scales all rem-based type/spacing continuously
+   with viewport width instead of freezing once the `lg` breakpoint is
+   reached. The 1536px design reference width still renders at ~16px;
+   narrow desktop widths (1024-1366px, common low-res laptops) shrink
+   slightly and wide/high-resolution displays (1440p, 4K, ultrawide)
+   grow, so the page no longer looks oversized on a small screen or
+   tiny on a large one. */
+html {
+    font-size: clamp(14px, 12px + 0.26vw, 22px);
+}
+
 html,
 body {
     margin: 0;

@@ -17,7 +17,7 @@ export default function ProgressBar() {
     }).main;
 
     return (
-        <div className="fixed top-0 left-0 w-full h-[2px] z-[60] bg-transparent pointer-events-none">
+        <div className="fixed top-0 left-0 w-full h-[0.125rem] z-[60] bg-transparent pointer-events-none">
             <div
                 className="h-full transition-all duration-75 ease-out"
                 style={{

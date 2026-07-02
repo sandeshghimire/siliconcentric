@@ -29,7 +29,7 @@ export default function ContactPage() {
         >
             <div className="max-w-2xl w-full mx-auto flex flex-col gap-6">
                 <div className="animate-enter border-b border-[#e8e3d8] pb-4">
-                    <span className="font-mono text-[10px] tracking-[0.18em] text-[#cc785c] uppercase font-semibold">
+                    <span className="font-mono text-[0.625rem] tracking-[0.18em] text-[#cc785c] uppercase font-semibold">
                         SILICONCENTRIC // CONTACT
                     </span>
                 </div>
@@ -53,7 +53,7 @@ export default function ContactPage() {
                 </div>
 
                 <div
-                    className="animate-enter mt-4 pt-6 border-t border-[#e8e3d8] flex flex-col gap-2 font-mono text-[12px] text-[#6f6c66]"
+                    className="animate-enter mt-4 pt-6 border-t border-[#e8e3d8] flex flex-col gap-2 font-mono text-[0.75rem] text-[#6f6c66]"
                     style={{ animationDelay: "0.32s" }}
                 >
                     <a

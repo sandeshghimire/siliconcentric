@@ -35,7 +35,7 @@ export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, index })
 
     return (
         <div className="w-full h-full flex items-center justify-center p-2 lg:p-4">
-            <div className="w-full max-w-[640px] aspect-[4/3] relative">
+            <div className="w-full max-w-[40rem] aspect-[4/3] relative">
                 <svg
                     viewBox="0 0 640 480"
                     className="w-full h-full"

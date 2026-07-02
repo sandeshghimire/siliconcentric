@@ -55,7 +55,7 @@ export default function Nav() {
 
     return (
         <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#e8e3d8] bg-[#faf9f5]/80 backdrop-blur-md px-6 md:px-12 py-3 select-none">
-            <div className="max-w-[1536px] mx-auto flex items-center justify-between">
+            <div className="max-w-[96rem] mx-auto flex items-center justify-between">
                 {/* Brand */}
                 <Link
                     href="/"
@@ -87,7 +87,7 @@ export default function Nav() {
                                     href={item.href}
                                     aria-current={isActive ? "page" : undefined}
                                     aria-label={item.chipLabel ? `${item.name} — ${item.chipLabel}` : item.name}
-                                    className="font-display font-semibold text-[15px] transition-colors duration-200 block text-[#1f1e1c] hover:text-[#1f1e1c]/70 px-3 py-2 min-h-[44px] flex items-center tracking-tight whitespace-nowrap"
+                                    className="font-display font-semibold text-[0.9375rem] transition-colors duration-200 block text-[#1f1e1c] hover:text-[#1f1e1c]/70 px-3 py-2 min-h-[2.75rem] flex items-center tracking-tight whitespace-nowrap"
                                 >
                                     {item.name}
                                 </Link>
@@ -96,7 +96,7 @@ export default function Nav() {
                                 {isActive && (
                                     <motion.div
                                         layoutId="activeUnderline"
-                                        className="absolute bottom-0 left-0 right-0 h-[2px]"
+                                        className="absolute bottom-0 left-0 right-0 h-[0.125rem]"
                                         style={{ backgroundColor: itemAccent }}
                                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                                     />
@@ -114,21 +114,21 @@ export default function Nav() {
                     aria-expanded={isMenuOpen}
                     aria-controls="mobile-nav-panel"
                     aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-                    className="lg:hidden flex flex-col items-center justify-center w-11 h-11 -mr-2 gap-[5px]"
+                    className="lg:hidden flex flex-col items-center justify-center w-11 h-11 -mr-2 gap-[0.3125rem]"
                 >
                     <span
                         aria-hidden="true"
-                        className={`block h-[1.5px] w-6 bg-[#1f1e1c] transition-transform duration-200 ${isMenuOpen ? "translate-y-[6.5px] rotate-45" : ""
+                        className={`block h-[0.09375rem] w-6 bg-[#1f1e1c] transition-transform duration-200 ${isMenuOpen ? "translate-y-[0.40625rem] rotate-45" : ""
                             }`}
                     />
                     <span
                         aria-hidden="true"
-                        className={`block h-[1.5px] w-6 bg-[#1f1e1c] transition-opacity duration-150 ${isMenuOpen ? "opacity-0" : "opacity-100"
+                        className={`block h-[0.09375rem] w-6 bg-[#1f1e1c] transition-opacity duration-150 ${isMenuOpen ? "opacity-0" : "opacity-100"
                             }`}
                     />
                     <span
                         aria-hidden="true"
-                        className={`block h-[1.5px] w-6 bg-[#1f1e1c] transition-transform duration-200 ${isMenuOpen ? "-translate-y-[6.5px] -rotate-45" : ""
+                        className={`block h-[0.09375rem] w-6 bg-[#1f1e1c] transition-transform duration-200 ${isMenuOpen ? "-translate-y-[0.40625rem] -rotate-45" : ""
                             }`}
                     />
                 </button>
@@ -159,7 +159,7 @@ export default function Nav() {
                                         href={item.href}
                                         aria-current={isActive ? "page" : undefined}
                                         onClick={() => setIsMenuOpen(false)}
-                                        className={`font-display font-semibold text-base py-3 min-h-[44px] flex items-center justify-between gap-3 border-b border-[#e8e3d8] last:border-b-0 tracking-tight transition-colors duration-200 ${isActive ? "text-[#1f1e1c]" : "text-[#1f1e1c]/70"
+                                        className={`font-display font-semibold text-base py-3 min-h-[2.75rem] flex items-center justify-between gap-3 border-b border-[#e8e3d8] last:border-b-0 tracking-tight transition-colors duration-200 ${isActive ? "text-[#1f1e1c]" : "text-[#1f1e1c]/70"
                                             }`}
                                     >
                                         <span>{item.name}</span>
