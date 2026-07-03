@@ -26,6 +26,16 @@
     --font-display: var(--font-eb-garamond), "EB Garamond", Garamond, "Times New Roman", serif;
     --font-sans: var(--font-eb-garamond), "EB Garamond", Garamond, "Times New Roman", serif;
     --font-mono: var(--font-eb-garamond), "EB Garamond", Garamond, "Times New Roman", serif;
+
+    /* Weight scale shifted one notch heavier. EB Garamond is a classical
+       serif with thin strokes; at Tailwind's default weights (400/500/600/700)
+       the whole site reads as too delicate. EB Garamond is loaded up to 800,
+       so map each utility one step up to give body, headings, and labels more
+       presence without touching any component. */
+    --font-weight-normal: 500;
+    --font-weight-medium: 600;
+    --font-weight-semibold: 700;
+    --font-weight-bold: 800;
 }
 
 /* Light-only Base Styles */
@@ -52,7 +62,7 @@ body {
     background-color: #faf9f5;
     color: #1f1e1c;
     font-family: var(--font-sans);
-    font-weight: 500;
+    font-weight: 600;
     overflow-x: hidden;
     height: 100%;
     font-feature-settings: "ss01", "cv11";
