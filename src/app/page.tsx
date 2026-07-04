@@ -23,6 +23,7 @@ export default function Home() {
             sections={doc.sections}
             brochureUrl={`/brochure/${HOME_SLUG}-brochure.pdf`}
             powerpointUrl={`/powerpoint/${HOME_SLUG}-powerpoint.pdf`}
+            ctaMode="contact"
         />
     );
 }

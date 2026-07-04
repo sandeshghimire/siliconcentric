@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLayoutState } from "./LayoutContext";
 import { ProductDiagram } from "./diagrams/ProductDiagram";
@@ -16,6 +17,10 @@ interface ScrollerProps {
     sections: ContentSection[];
     brochureUrl: string;
     powerpointUrl: string;
+    // "downloads" (default) renders the View brochure + View slides buttons
+    // on every slide — used by the product pages. "contact" renders a single
+    // "Talk to engineering" button linking to /contact — used by the home page.
+    ctaMode?: "downloads" | "contact";
 }
 
 export default function Scroller({
@@ -27,6 +32,7 @@ export default function Scroller({
     sections,
     brochureUrl,
     powerpointUrl,
+    ctaMode = "downloads",
 }: ScrollerProps) {
     const { activeStage, setActiveStage, setScrollProgress, setTotalStages } =
         useLayoutState();
@@ -159,7 +165,7 @@ export default function Scroller({
 
                                     {bullets.length > 0 && (
                                         <ul className="flex flex-col gap-2.5 max-w-xl mt-1">
-                                            {bullets.slice(0, 5).map((bullet, idx) => (
+                                            {bullets.slice(0, 4).map((bullet, idx) => (
                                                 <motion.li
                                                     key={`${stage}-${idx}`}
                                                     initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
@@ -183,36 +189,47 @@ export default function Scroller({
                                         </ul>
                                     )}
 
-                                    {stage === 1 && (
-                                        <motion.div
-                                            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                                            whileInView={{ opacity: 1, y: 0 }}
-                                            viewport={{ once: false, amount: 0.35 }}
-                                            transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
-                                            className="mt-5 flex flex-wrap items-center gap-4"
-                                        >
-                                            <a
-                                                href={`${brochureUrl}#zoom=150`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
+                                    <motion.div
+                                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: false, amount: 0.35 }}
+                                        transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
+                                        className="mt-5 flex flex-wrap items-center gap-4"
+                                    >
+                                        {ctaMode === "contact" ? (
+                                            <Link
+                                                href="/contact"
                                                 className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 text-white shadow-sm transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
                                                 style={{ backgroundColor: accent, borderColor: accent }}
                                             >
-                                                View brochure
-                                                <span aria-hidden="true" className="text-[0.9375rem] leading-none">↗</span>
-                                            </a>
-                                            <a
-                                                href={`${powerpointUrl}#zoom=150`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
-                                                style={{ borderColor: popAccent }}
-                                            >
-                                                View slides
-                                                <span aria-hidden="true" className="text-[0.9375rem] leading-none">↗</span>
-                                            </a>
-                                        </motion.div>
-                                    )}
+                                                Talk to engineering
+                                                <span aria-hidden="true" className="text-[0.9375rem] leading-none">→</span>
+                                            </Link>
+                                        ) : (
+                                            <>
+                                                <a
+                                                    href={`${brochureUrl}#zoom=150`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 text-white shadow-sm transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
+                                                    style={{ backgroundColor: accent, borderColor: accent }}
+                                                >
+                                                    View brochure
+                                                    <span aria-hidden="true" className="text-[0.9375rem] leading-none">↗</span>
+                                                </a>
+                                                <a
+                                                    href={`${powerpointUrl}#zoom=150`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
+                                                    style={{ borderColor: popAccent }}
+                                                >
+                                                    View slides
+                                                    <span aria-hidden="true" className="text-[0.9375rem] leading-none">↗</span>
+                                                </a>
+                                            </>
+                                        )}
+                                    </motion.div>
                                 </div>
 
                                 {/* Diagram column — hidden on mobile/tablet.
