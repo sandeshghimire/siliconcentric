@@ -51,10 +51,24 @@ export default function Nav() {
     return (
         <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#e8e3d8] bg-[#faf9f5]/80 backdrop-blur-md px-6 md:px-12 py-3 select-none">
             <div className="max-w-[96rem] mx-auto flex items-center justify-between">
-                {/* Brand */}
+                {/* Brand. On the home (Polaris) route, clicking the brand
+                  scrolls the slide container back to slide #1 — the hero —
+                  instead of performing a same-route navigation that Next.js
+                  would treat as a no-op. From any other route (e.g. /contact)
+                  the default Link behavior runs and navigates home, which
+                  mounts the Scroller fresh at slide #1. */}
                 <Link
                     href="/"
                     aria-current={platformId === "polaris" ? "page" : undefined}
+                    onClick={(e) => {
+                        if (platformId !== "polaris") return;
+                        e.preventDefault();
+                        const container = document.querySelector(".scroll-container");
+                        if (container instanceof HTMLElement) {
+                            container.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                        setIsMenuOpen(false);
+                    }}
                     className="font-display font-semibold text-lg tracking-tight text-[#1f1e1c] flex items-center gap-2"
                 >
                     <span>SiliconCentric</span>
