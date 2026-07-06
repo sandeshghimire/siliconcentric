@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLayoutState } from "./LayoutContext";
 import { ProductDiagram } from "./diagrams/ProductDiagram";
+import SlideBackground from "./SlideBackground";
 import { useTheme } from "@/hooks/useTheme";
 import type { ContentSection } from "@/lib/content";
 
@@ -121,24 +122,11 @@ export default function Scroller({
                         <div
                             key={stage}
                             id={`slide-${stage}`}
-                            className={`scroll-slide w-full min-h-screen flex items-center px-6 md:px-14 lg:px-20 py-12 ${isHero ? "hero-slide" : ""}`}
+                            className={`scroll-slide relative w-full min-h-screen flex items-center px-6 md:px-14 lg:px-20 py-12 overflow-hidden ${isHero ? "hero-slide" : ""}`}
                         >
+                            <SlideBackground />
                             {isHero ? (
                                 <>
-                                    {/* Atmospheric hero background — a designed
-                                      gradient + grain tied to the brand accent,
-                                      no external image asset. Sits behind the
-                                      text and clips to the slide. */}
-                                    <div
-                                        aria-hidden="true"
-                                        className="hero-atmosphere"
-                                        style={
-                                            {
-                                                "--hero-accent": accent,
-                                                "--hero-pop": popAccent,
-                                            } as React.CSSProperties
-                                        }
-                                    />
                                     <div className="flex flex-col items-center text-center max-w-4xl mx-auto gap-5 relative z-10">
                                         <motion.h1
                                             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
