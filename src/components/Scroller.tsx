@@ -164,6 +164,49 @@ export default function Scroller({
                                                 {section.description}
                                             </motion.p>
                                         )}
+
+                                        {/* Scroll cue — a gentle bouncing
+                                          chevron signaling there is more
+                                          below. Decorative only; the slide
+                                          is already keyboard-focusable and
+                                          scroll is the page default. */}
+                                        <motion.span
+                                            aria-hidden="true"
+                                            initial={reducedMotion ? { opacity: 0.55 } : { opacity: 0, y: 0 }}
+                                            animate={
+                                                reducedMotion
+                                                    ? { opacity: 0.55, y: 0 }
+                                                    : { opacity: [0, 0.55, 0.55, 0], y: [0, 10, 10, 0] }
+                                            }
+                                            transition={
+                                                reducedMotion
+                                                    ? { duration: 0 }
+                                                    : {
+                                                          duration: 2.4,
+                                                          delay: 1.1,
+                                                          repeat: Infinity,
+                                                          repeatDelay: 0.4,
+                                                          ease: "easeInOut",
+                                                          times: [0, 0.25, 0.75, 1],
+                                                      }
+                                            }
+                                            className="mt-4 inline-flex items-center justify-center"
+                                            style={{ color: accent }}
+                                        >
+                                            <svg
+                                                width="28"
+                                                height="28"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.75"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <path d="M12 5v14" />
+                                                <path d="m19 12-7 7-7-7" />
+                                            </svg>
+                                        </motion.span>
                                     </div>
                                 </>
                             ) : (
