@@ -14,14 +14,12 @@
     --color-hairline: #e8e3d8;
     --color-hairline-soft: #efeadd;
 
-    /* Warm orange-coral — the brand default. Per-product accents (Polaris
-     steel blue, Orion indigo, Vela green) are applied inline via the
-     accent prop; the global default text accent is this. */
+    /* Warm orange-coral — the brand default. The Polaris accent (steel blue)
+     is applied inline via the accent prop; the global default text accent is
+     this. */
     --color-accent-warm: #cc785c;
     --color-accent-warm-hover: #b5654c;
     --color-accent-polaris: #2563b0;
-    --color-accent-orion: #6b4fd3;
-    --color-accent-vela: #0f7a4d;
 
     --font-display: var(--font-eb-garamond), "EB Garamond", Garamond, "Times New Roman", serif;
     --font-sans: var(--font-eb-garamond), "EB Garamond", Garamond, "Times New Roman", serif;

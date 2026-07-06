@@ -20,25 +20,23 @@ const ebGaramond = EB_Garamond({
 export const metadata: Metadata = {
     metadataBase: new URL("https://siliconcentric.com"),
     title: {
-        default: "SiliconCentric — Independent Hardware Validation",
+        default: "Polaris — Independent Verification & Validation",
         template: "%s · SiliconCentric",
     },
     description:
-        "Three products, one connected stack. Polaris validates the board on the bench, Orion drives the conditions around it, and Vela rides into the field — sharing one append-only records store.",
+        "Polaris validates the board on the bench — every core, peripheral, bus, and sensor — before software ever touches it. Custom OS, HAL, client, server, and web UI, writing to one append-only records store. No source-code access.",
     keywords: [
         "independent verification and validation",
         "IV&V",
-        "hardware-in-the-loop",
-        "HIL",
-        "fault injection",
-        "field datalogger",
         "embedded validation",
+        "hardware validation",
+        "bench validation",
+        "fault injection",
         "bus capture",
         "Polaris",
-        "Orion",
-        "Vela",
         "records store",
         "Yocto",
+        "HAL",
         "Python SDK",
         "CAN-FD",
         "EtherCAT",
@@ -46,16 +44,16 @@ export const metadata: Metadata = {
     openGraph: {
         type: "website",
         siteName: "SiliconCentric",
-        title: "SiliconCentric — Independent Hardware Validation",
+        title: "Polaris — Independent Verification & Validation",
         description:
-            "Three products, one connected stack: Polaris on the bench, Orion in the loop, Vela in the field.",
+            "Polaris validates the board on the bench before software ever touches it — one records store, one data format, one console.",
         url: "https://siliconcentric.com",
     },
     twitter: {
         card: "summary_large_image",
-        title: "SiliconCentric — Independent Hardware Validation",
+        title: "Polaris — Independent Verification & Validation",
         description:
-            "Three products, one connected stack: Polaris on the bench, Orion in the loop, Vela in the field.",
+            "Polaris validates the board on the bench before software ever touches it — one records store, one data format, one console.",
     },
     icons: {
         icon: "/favicon.ico",

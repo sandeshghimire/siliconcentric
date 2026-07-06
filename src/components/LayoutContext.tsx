@@ -10,17 +10,19 @@ interface LayoutContextType {
     setTotalStages: (total: number) => void;
     scrollProgress: number; // 0 to 100
     setScrollProgress: (progress: number) => void;
-    platformId: string; // "home", "polaris", "orion", "vela", "contact"
+    platformId: string; // "polaris" (the "/" home page) or "contact"
     isContactSubmitted: boolean;
     setIsContactSubmitted: (val: boolean) => void;
 }
 
 const LayoutContext = createContext<LayoutContextType | undefined>(undefined);
 
-// Map the URL pathname to the platformId that every consumer reads.
+// Map the URL pathname to the platformId that every consumer reads. The site
+// is a single Polaris-focused page: the root "/" route renders Polaris, so it
+// maps onto the "polaris" id (used for theming and the status line).
 function platformIdForPathname(pathname: string): string {
     const p = pathname.replace(/^\/+/, "").replace(/\/+$/, "");
-    if (p === "") return "home";
+    if (p === "") return "polaris";
     return p;
 }
 

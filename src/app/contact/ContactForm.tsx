@@ -82,8 +82,6 @@ export default function ContactForm() {
                                 Select a product ...
                             </option>
                             <option value="Polaris">Polaris — IV&amp;V on the bench</option>
-                            <option value="Orion">Orion — hardware-in-the-loop</option>
-                            <option value="Vela">Vela — field datalogger</option>
                             <option value="Not sure yet">Not sure yet</option>
                         </select>
                     </div>

@@ -4,8 +4,8 @@ import React from "react";
 
 /**
  * ProductDiagram — the animated SVG that fills one column of the 50/50 slide
- * layout. SiliconCentric's products (Polaris / Orion / Vela) are not silicon
- * platforms with a boot chain, so instead of per-stage boot diagrams this
+ * layout. SiliconCentric's product (Polaris) is not a silicon platform with a
+ * boot chain, so instead of per-stage boot diagrams this
  * cycles through a small set of domain-appropriate "scenes" (the connected
  * stack, a layered stack, the append-only records store, an oscilloscope with
  * fault injection, a bus grid, a sensor array, a server-to-boards network, and
@@ -90,12 +90,12 @@ function renderScene(scene: number, accent: string): React.ReactNode {
     }
 }
 
-/* ── Scene 0: the connected stack — three products into one records store ── */
+/* ── Scene 0: the connected stack — Polaris tiers into one records store ── */
 function ConnectedStack({ accent }: { accent: string }) {
     const nodes = [
-        { x: 110, label: "POLARIS", sub: "bench" },
-        { x: 320, label: "ORION", sub: "HIL" },
-        { x: 530, label: "VELA", sub: "field" },
+        { x: 110, label: "CLIENT", sub: "on the DUT" },
+        { x: 320, label: "SERVER", sub: "orchestration" },
+        { x: 530, label: "CONSOLE", sub: "web UI · SDK" },
     ];
     return (
         <g fontFamily="var(--font-mono)">
@@ -275,7 +275,7 @@ function SensorArray({ accent }: { accent: string }) {
                 );
             })}
             <circle cx={cx} cy={cy} r="34" fill="#faf9f5" stroke={accent} strokeWidth="2" />
-            <text x={cx} y={cy + 4} fontSize="11" fill={INK} textAnchor="middle" fontWeight="600">VELA</text>
+            <text x={cx} y={cy + 4} fontSize="11" fill={INK} textAnchor="middle" fontWeight="600">POLARIS</text>
         </g>
     );
 }

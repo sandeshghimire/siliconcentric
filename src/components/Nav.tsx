@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLayoutState } from "./LayoutContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { products, accentForId } from "@/data/products";
+import { accentForId } from "@/data/products";
 import { useThemeMap, themeColorsFromMap } from "@/hooks/useTheme";
 
 interface NavItem {
@@ -15,14 +15,9 @@ interface NavItem {
     accent: string;
 }
 
+// The site is a single Polaris-focused page: the brand link (below) covers the
+// home / Polaris route, so the nav row only needs the Contact entry.
 const navItems: NavItem[] = [
-    ...products.map((p) => ({
-        name: p.name,
-        href: `/${p.id}`,
-        id: p.id,
-        chipLabel: p.name,
-        accent: p.accent,
-    })),
     { name: "Contact", href: "/contact", id: "contact", accent: "#16181a" },
 ];
 
@@ -59,7 +54,7 @@ export default function Nav() {
                 {/* Brand */}
                 <Link
                     href="/"
-                    aria-current={platformId === "home" ? "page" : undefined}
+                    aria-current={platformId === "polaris" ? "page" : undefined}
                     className="font-display font-semibold text-lg tracking-tight text-[#1f1e1c] flex items-center gap-2"
                 >
                     <span>SiliconCentric</span>

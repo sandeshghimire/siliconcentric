@@ -4,9 +4,8 @@ import { loadContent } from "@/lib/content";
 import { HOME_META, HOME_SLUG } from "@/data/products";
 
 export const metadata: Metadata = {
-    title: "SiliconCentric — Independent Hardware Validation",
-    description:
-        "Three products, one connected stack. Polaris validates the board on the bench, Orion drives the conditions around it, and Vela rides into the field — sharing one append-only records store.",
+    title: "Polaris — Independent Verification & Validation",
+    description: HOME_META.blurb,
     alternates: { canonical: "/" },
 };
 
@@ -23,7 +22,6 @@ export default function Home() {
             sections={doc.sections}
             brochureUrl={`/brochure/${HOME_SLUG}-brochure.pdf`}
             powerpointUrl={`/powerpoint/${HOME_SLUG}-powerpoint.pdf`}
-            ctaMode="contact"
         />
     );
 }

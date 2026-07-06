@@ -5,9 +5,8 @@ import { useLayoutState } from "./LayoutContext";
 import { getProductById } from "@/data/products";
 
 function resolveImageFilename(platformId: string): string {
-    if (platformId === "home") return "siliconcentric.img";
     const product = getProductById(platformId);
-    return product ? `${product.id}.img` : "siliconcentric.img";
+    return product ? `${product.id}.img` : "polaris.img";
 }
 
 export default function StatusLine() {
