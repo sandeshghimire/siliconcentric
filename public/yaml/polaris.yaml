@@ -5,7 +5,7 @@ sections:
     bullets:
       - "Polaris is complete and production-ready: validated on real hardware, field-tested, and in production today."
       - "It validates every core, memory region, peripheral, bus, sensor, and module on your board independently."
-      - "It runs on one of our six SoCcentric silicon platforms, with full OTA, A/B partitions, and secure boot built in."
+      - "It runs on Jetson, Raspberry Pi, Zynq, i.MX, Sitara, or x86 SBC hardware, with full OTA, A/B partitions, and secure boot built in."
       - "It works from your hardware spec alone — no access to your source code required."
       - "A custom OS and HAL are built per board; everything above them is board-agnostic."
       - "The platform ships with a client, a server, a web dashboard, and a Python SDK."
@@ -23,7 +23,7 @@ sections:
       - "Every run produces records that prove the board behaved — your evidence, not our claim."
       - "The same platform and workflow carry forward as your hardware revs."
   - name: "Architecture"
-    description: "A custom Yocto OS and HAL per platform — the only board-specific layer — with a client on the DUT, a server on the network, and a web console for operators."
+    description: "Port one layer, keep everything else. A custom Yocto OS and HAL per platform are the only board-specific pieces — the client on the DUT, the server on the network, the operator console, and every test suite carry forward unchanged as your hardware revs."
     bullets:
       - "Polaris OS is a Yocto-based, OTA-enabled image with A/B partitions and rollback."
       - "Polaris HAL is the only board-specific layer, and it exercises every peripheral."
@@ -34,7 +34,7 @@ sections:
       - "Everything above the HAL is board-agnostic and carries forward as your hardware evolves."
       - "The records store is append-only, timestamped, and operator-attributed."
   - name: "Polaris OS"
-    description: "A custom Yocto Linux built per platform — OTA-enabled, A/B partitions, rollback built in. It is the same base your product can ship on."
+    description: "Your validation infrastructure is production infrastructure. A custom Yocto Linux built per platform — OTA-enabled, A/B partitions, rollback built in — and the same base your product can ship on."
     bullets:
       - "Polaris OS is a custom Yocto Linux image built for your platform."
       - "OTA updates are built in, with A/B partitions and automatic rollback."
@@ -45,7 +45,7 @@ sections:
       - "Secure boot is supported."
       - "The same OS is the base your product can ship on."
   - name: "Polaris HAL"
-    description: "The only board-specific layer in the stack. The HAL exercises every CPU core, memory region, peripheral, bus, sensor, and module — and keeps everything above it portable."
+    description: "The only board-specific layer in the stack. The HAL exercises every CPU core, memory region, peripheral, bus, sensor, and module — and keeps everything above it portable. Porting to your exact part is a short, well-defined step, not a rewrite."
     bullets:
       - "The HAL is the only board-specific layer in the stack."
       - "It exercises every CPU core, memory region, peripheral, bus, sensor, and module on the board."
@@ -56,7 +56,7 @@ sections:
       - "The Polaris client drives every test through the HAL."
       - "We maintain the HAL and carry it forward as your board revs."
   - name: "Polaris Client"
-    description: "A lightweight agent on the device under test. It drives every test through the HAL with zero meaningful performance penalty on the board."
+    description: "A lightweight agent on the device under test. It drives every test through the HAL with zero meaningful performance penalty — the board under test behaves like the board in the field."
     bullets:
       - "The Polaris client runs on the device under test."
       - "It drives every test through the Polaris HAL."
@@ -66,7 +66,7 @@ sections:
       - "Every event is captured with three timestamps: origin, relay, and server."
       - "Runs launched from the client produce the same records as the dashboard."
   - name: "Polaris Server"
-    description: "The server orchestrates runs and writes every artifact to the append-only records store. One server validates many boards at once."
+    description: "Scale from one bench to a validation lab without new tooling. The server orchestrates runs and writes every artifact to the append-only records store — one server validates many boards at once."
     bullets:
       - "The Polaris server orchestrates and executes runs."
       - "It configures and schedules test campaigns."
@@ -76,7 +76,7 @@ sections:
       - "The server hosts the dashboard and the API."
       - "Optional cloud sync centralizes records across sites and fleets."
   - name: "Polaris Dashboard"
-    description: "A web console for connecting boards, running tests, watching live telemetry, and reviewing results — the same dashboard on every program."
+    description: "A web console for connecting boards, running tests, watching live telemetry, and reviewing results — the same dashboard on every program, so your operators learn it once."
     bullets:
       - "The dashboard connects a board and brings it online."
       - "Tests are configured and launched from the console."
@@ -87,7 +87,7 @@ sections:
       - "Drop counts and run health are surfaced explicitly."
       - "It is accessible from anywhere on the bench, scoped to your environment."
   - name: "Polaris PySDK"
-    description: "A Python SDK for automation — it drives Polaris from scripts and CI pipelines, with C/C++ and Rust bindings supported for teams that need them."
+    description: "Validation becomes part of every build, not a separate event. The Python SDK drives Polaris from scripts and CI pipelines, with C/C++ and Rust bindings supported for teams that need them."
     bullets:
       - "The Python SDK ships with every Polaris engagement."
       - "It automates configuration, runs, streaming, and display."
@@ -98,7 +98,7 @@ sections:
       - "Runs launched via the SDK produce the same records as the dashboard."
       - "The SDK and API stay stable across platforms, documented and handed over."
   - name: "Test Modes"
-    description: "Four run shapes — one-shot, monitoring, event-based, and long-running — with the same record format across all of them."
+    description: "From a one-minute acceptance gate to a multi-day soak, one tool and one audit trail. Four run shapes — one-shot, monitoring, event-based, and long-running — write the same record format across all of them."
     bullets:
       - "One-shot configures, executes, captures, and returns a single result — the quick acceptance gate."
       - "Monitoring samples continuously at a configured rate — continuous background validation."
@@ -120,7 +120,7 @@ sections:
       - "Vibration sweeps run under continuous monitoring."
       - "Every test type writes to one append-only records store and one audit trail."
   - name: "What We Deliver"
-    description: "A complete validation platform tailored to your board and your silicon — every engagement produces the same deliverables."
+    description: "A complete validation platform tailored to your board and your silicon — every engagement produces the same deliverables. Full source, your records, no lock-in."
     bullets:
       - "A custom Yocto OS and a HAL covering every peripheral on your board."
       - "A client–server architecture with a web dashboard as the operator console."
@@ -131,16 +131,16 @@ sections:
       - "Full source, documentation, and no lock-in."
       - "We embed with your hardware team from bring-up through production."
   - name: "Polaris and Platform Integration"
-    description: "Polaris runs on one of our six SoCcentric platforms and inherits every platform feature — your validation infrastructure is production-grade from day one."
+    description: "Polaris runs on Jetson, Raspberry Pi, Zynq, i.MX, Sitara, or x86 SBC hardware and inherits every platform feature — your validation infrastructure is production-grade from day one."
     bullets:
       - "Polaris runs on Jetson, Raspberry Pi, Zynq, i.MX, Sitara, or x86."
       - "It inherits the same BSP, kernel, RTOS, and middleware as the platforms."
-      - "It inherits the same OTA and fleet management."
+      - "It inherits the same OTA & Fleet Management."
       - "A/B partitions, golden recovery, and secure boot come with the platform."
       - "Validation runs on production-like infrastructure from day one."
       - "The OS under your validation stack is the same base your product can ship on."
-      - "One platform lineage spans SoCcentric platforms and SiliconCentric products."
-  - name: "Compliance and Certification"
+      - "One OS lineage spans all six hardware platforms and every SiliconCentric product."
+  - name: "Compliance"
     description: "Every test, log, and event is captured audit-ready — timestamped, operator-attributed, append-only. Evidence for ISO 26262, DO-178C, IEC 62304, and IEC 61508. We produce the evidence; your assessor judges it."
     bullets:
       - "Records are timestamped, operator-attributed, and append-only."

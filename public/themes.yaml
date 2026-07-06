@@ -20,7 +20,7 @@ acadia: { main: "EE2A36", accent: "E78352" } # Raspberry Pi — oxblood / bronze
 arches: { main: "EE4A3A", accent: "A0824C" } # NVIDIA Jetson — forest / bronze
 joshua: { main: "EE3528", accent: "9C8049" } # TI Sitara — brick / muted gold
 pinnacle: { main: "EA4A2C", accent: "3D6360" } # NXP i.MX — umber / muted teal
-sequoia: { main: "EB4660", accent: "8F6447" } # Intel / AMD x86 — steel blue / copper
+sequoia: { main: "EB4660", accent: "8F6447" } # Intel / AMD x86 SBC — steel blue / copper
 zion: { main: "E4304F", accent: "4C7370" } # AMD Xilinx Zynq — aubergine / muted teal
 
 # ── Products ───────────────────────────────────────────────────────────

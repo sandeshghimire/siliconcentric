@@ -127,7 +127,7 @@ sections:
       - "Optional cloud sync centralizes records across sites."
       - "The architecture is carried forward as the hardware evolves."
   - name: "Polaris Test Modes"
-    description: "Four run shapes cover first bring-up through production long-running endurance, with the same record format across all four, queryable from the same console."
+    description: "Four run shapes cover everything from first bring-up to long-running production endurance, with the same record format across all four, queryable from the same console."
     bullets:
       - "One-shot runs a single-pass functional validation."
       - "One-shot covers every CPU core, peripheral, bus, sensor, and module."

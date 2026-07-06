@@ -35,7 +35,7 @@ sections:
       - "One well-defined data format spans every protocol and industry."
       - "Vela is a native Polaris node feeding the shared records store."
   - name: "Vela OS"
-    description: "A Yocto build — the same lineage as Polaris OS and Orion OS — managing capture, storage, OTA, and connectivity, with deterministic capture scheduling where timing matters."
+    description: "Deployed units stay current and stay capturing. A Yocto build — the same lineage as Polaris OS and Orion OS — manages capture, storage, OTA, and connectivity, with deterministic capture scheduling where timing matters and no manual reflashing in the field."
     bullets:
       - "Vela OS is a Yocto build, sharing its lineage with Polaris OS and Orion OS."
       - "It provides deterministic capture scheduling where timing matters."
@@ -47,7 +47,7 @@ sections:
       - "Secure boot and hardware-signed segments are supported."
       - "The full build is delivered to you."
   - name: "Vela HAL"
-    description: "The layer that drives the capture front-end — the eleven-sensor base, the protocol capture hardware, and the storage and connectivity — behind one uniform interface."
+    description: "The layer that drives the capture front-end — the eleven-sensor base, the protocol capture hardware, and the storage and connectivity — behind one uniform interface. New buses and sensors come up without touching anything above."
     bullets:
       - "The HAL drives the eleven-sensor Logger-Base through one interface."
       - "It drives the soft-IP protocol library and the custom FPGA buses."
@@ -107,7 +107,7 @@ sections:
       - "The API stays stable across protocols and verticals."
       - "The SDK is documented and handed over."
   - name: "Logging Modes"
-    description: "Four modes — one-shot, monitoring, event-based, and long-running — all writing the same data format to the same records store, with drop events counted and reported on every channel."
+    description: "Catch the event you have been chasing without babysitting the unit. Four modes — one-shot, monitoring, event-based, and long-running — write the same data format to the same records store, with drop events counted and reported on every channel."
     bullets:
       - "One-shot arms, triggers once, and captures a defined window for acceptance and single-event records."
       - "Monitoring samples continuously and streams live, with bounded buffering and explicit drop reporting."
@@ -131,7 +131,7 @@ sections:
       - "Storage runs without data gaps across long campaigns."
       - "Field records are queryable alongside bench records, with no proprietary readers."
   - name: "What We Deliver"
-    description: "The same datalogger every engagement, adapted to your product, your buses, and your deployment."
+    description: "The same datalogger every engagement, adapted to your product, your buses, and your deployment. Full source, your records, no lock-in."
     bullets:
       - "A Vela unit with the eleven-sensor Logger-Base."
       - "Protocol capture for the buses your product speaks, including custom FPGA capture for proprietary buses."
@@ -153,7 +153,7 @@ sections:
       - "One records store and one audit trail span Polaris, Orion, and Vela."
       - "Connecting Vela requires no new tooling."
       - "An optional on-prem LLM correlates field anomalies against bench results — your engineer owns every conclusion."
-  - name: "Compliance and Certification"
+  - name: "Compliance"
     description: "Vela's own OS and HAL share no components with the system under test — that independence, plus append-only records and a uniform data format, backs certification work. We produce the evidence; your assessor judges it."
     bullets:
       - "IEC 62304 and FDA work is supported by Vela OS and HAL independence from the system under test."

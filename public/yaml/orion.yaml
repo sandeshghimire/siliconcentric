@@ -23,7 +23,7 @@ sections:
       - "Every fault is injected on demand and the response recorded to the cycle."
       - "The full closed loop is tested on the bench — software test and hardware test, one records store."
   - name: "Architecture"
-    description: "An industrial x86 PC with four PCIe slots, custom add-in cards, and a Yocto-based OS — the PC orchestrates, the cards drive the wire, and one deterministic clock ties stimulus to capture."
+    description: "An industrial x86 PC with four PCIe slots, custom add-in cards, and a Yocto-based OS — the PC orchestrates, the cards drive the wire, and one deterministic clock ties stimulus to capture. Every fault you inject is repeatable to the cycle."
     bullets:
       - "An industrial x86 PC hosts orchestration, scripting, and soft-real-time stimulus."
       - "Four PCIe slots carry custom add-in cards for hard-real-time signals and faults."
@@ -46,7 +46,7 @@ sections:
       - "An SBOM is generated and CVEs are tracked against the build."
       - "The full build is delivered to you."
   - name: "Orion HAL"
-    description: "A dynamic PCIe interface stack that discovers and activates every feature on the add-in cards — one software layer drives analog, digital, mixed-signal, and industry cards through a uniform interface."
+    description: "A dynamic PCIe interface stack that discovers and activates every feature on the add-in cards — one software layer drives analog, digital, mixed-signal, and industry cards through a uniform interface. New cards come up without touching your test layer."
     bullets:
       - "The HAL is a dynamic PCIe interface stack over the add-in cards."
       - "It activates and drives every hardware feature on each card."
@@ -69,7 +69,7 @@ sections:
       - "Custom cards are built to a program's exact requirements."
       - "Every card runs through the same Orion HAL and logs to one records store."
   - name: "Orion Software"
-    description: "One software layer — client and server combined, because it all runs on one device. It configures the cards, runs campaigns, and writes every stimulus and response to the records store."
+    description: "One software layer — client and server combined, because it all runs on one device. It configures the cards, runs campaigns, and writes every stimulus and response to the records store — cause and effect land in one correlated record, with nothing to reconcile."
     bullets:
       - "The Orion software runs as one combined client and server on the OS."
       - "It configures the cards and the HAL for a run."
@@ -81,7 +81,7 @@ sections:
       - "One Orion PC runs a full campaign headless."
       - "The same software pairs with the Polaris server when the two run together."
   - name: "Orion Dashboard"
-    description: "A web console for configuring cards, launching runs, watching live signals, and reviewing results — the same console whether Orion runs alone or with Polaris."
+    description: "A web console for configuring cards, launching runs, watching live signals, and reviewing results — the same console whether Orion runs alone or with Polaris, so your operators learn it once."
     bullets:
       - "The dashboard configures cards, channels, and stimulus from the browser."
       - "Runs and fault campaigns are launched and monitored from the console."
@@ -103,7 +103,7 @@ sections:
       - "Automated regression runs are scheduled through the SDK."
       - "The API stays stable across cards and programs, documented and handed over."
   - name: "Test Modes"
-    description: "Four run shapes — bring-up, regression, certification, and fault-injection — sharing one stimulus engine, one records store, and one audit trail."
+    description: "From desk-side iteration to headless certification campaigns without retooling. Four run shapes — bring-up, regression, certification, and fault-injection — share one stimulus engine, one records store, and one audit trail."
     bullets:
       - "Bring-up runs desk-side during firmware bring-up, iterating fast with a full record."
       - "Regression campaigns run headless and scheduled from a build pipeline."
@@ -125,7 +125,7 @@ sections:
       - "Every fault is scored against expected board behavior."
       - "All capabilities run on one stimulus engine and one deterministic clock — stimulus and response on one correlated timeline."
   - name: "What We Deliver"
-    description: "The same platform every engagement, adapted to your board, your interfaces, and your program."
+    description: "The same platform every engagement, adapted to your board, your interfaces, and your program. Full source, your records, no lock-in."
     bullets:
       - "An industrial x86 Orion PC with an x86 Yocto OS."
       - "The PCIe cards your board needs — analog, digital, mixed-signal, or industry-specific."
@@ -148,7 +148,7 @@ sections:
       - "Any Vela field capture replays as an Orion test at original timing."
       - "Field bugs become repeatable bench regressions."
       - "One records store and one audit trail span Polaris, Orion, and Vela."
-  - name: "Compliance and Certification"
+  - name: "Compliance"
     description: "Every stimulus, fault, and board response is timestamped, operator-attributed, and append-only — artifact shapes built for ISO 26262, DO-178C / DO-254, IEC 62304, and IEC 61508. We produce the evidence; your assessor judges it."
     bullets:
       - "ISO 26262 work is supported with fault-injection results and board state at trigger, mapped to ASIL requirements."
