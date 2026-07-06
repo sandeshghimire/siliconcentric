@@ -110,12 +110,63 @@ export default function Scroller({
                         counterBase + total
                     ).padStart(2, "0")}`;
 
+                    // Slide 1 is the full-page hero: an atmospheric
+                    // background, a single header, and a subheader. No eyebrow,
+                    // no bullets, no diagram, no CTAs — everything that would
+                    // clutter the hero is dropped here and reappears from
+                    // slide 2 onward.
+                    const isHero = stage === 1;
+
                     return (
                         <div
                             key={stage}
                             id={`slide-${stage}`}
-                            className="scroll-slide w-full min-h-screen flex items-center px-6 md:px-14 lg:px-20 py-12"
+                            className={`scroll-slide w-full min-h-screen flex items-center px-6 md:px-14 lg:px-20 py-12 ${isHero ? "hero-slide" : ""}`}
                         >
+                            {isHero ? (
+                                <>
+                                    {/* Atmospheric hero background — a designed
+                                      gradient + grain tied to the brand accent,
+                                      no external image asset. Sits behind the
+                                      text and clips to the slide. */}
+                                    <div
+                                        aria-hidden="true"
+                                        className="hero-atmosphere"
+                                        style={
+                                            {
+                                                "--hero-accent": accent,
+                                                "--hero-pop": popAccent,
+                                            } as React.CSSProperties
+                                        }
+                                    />
+                                    <div className="flex flex-col items-center text-center max-w-4xl mx-auto gap-5 relative z-10">
+                                        <motion.h1
+                                            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: reducedMotion ? 0 : 0.7, ease: "easeOut" }}
+                                            className="font-display font-semibold text-5xl md:text-7xl lg:text-8xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.02]"
+                                            style={{ fontVariationSettings: "'opsz' 72" }}
+                                        >
+                                            {section.name}
+                                        </motion.h1>
+
+                                        {section.description && (
+                                            <motion.p
+                                                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{
+                                                    duration: reducedMotion ? 0 : 0.7,
+                                                    delay: reducedMotion ? 0 : 0.2,
+                                                    ease: "easeOut",
+                                                }}
+                                                className="font-display italic font-normal text-xl md:text-2xl lg:text-3xl text-[#6f6c66] max-w-2xl leading-[1.35]"
+                                            >
+                                                {section.description}
+                                            </motion.p>
+                                        )}
+                                    </div>
+                                </>
+                            ) : (
                             <div className="flex flex-col lg:flex-row items-center justify-center w-full max-w-[96rem] mx-auto gap-8 lg:gap-14">
                                 {/* Text column. Both columns are capped to
                                   their natural width and the pair is centered,
@@ -248,6 +299,7 @@ export default function Scroller({
                                     <ProductDiagram accent={accent} index={i} />
                                 </motion.div>
                             </div>
+                            )}
                         </div>
                     );
                 })}

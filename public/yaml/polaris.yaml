@@ -1,5 +1,10 @@
 title: "Polaris"
 sections:
+  # Slide 1 — the full-page hero. Header + subheader only; the Scroller
+  # renders this section as a full-bleed atmospheric hero (no diagram, no
+  # bullets, no CTAs). All subsequent sections render as normal slides.
+  - name: "Polaris"
+    description: "Independent Verification & Validation on the bench — your hardware proven before your software team ever touches it."
   - name: "Independent Verification & Validation"
     description: "Hardware validation before software. Polaris is a complete, production-ready IV&V platform that de-risks your board on the bench — it proves the hardware works before your software team ever touches it."
     bullets:
