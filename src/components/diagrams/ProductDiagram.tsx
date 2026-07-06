@@ -43,24 +43,19 @@ export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, index })
                     aria-hidden="true"
                     fill="none"
                 >
-                    {/* Frame */}
+                    {/* Frame — borderless and transparent so the diagram
+                      blends into the page surface instead of reading as a
+                      floating white card. The corner registration ticks are
+                      dropped too; they only framed the old bordered card. */}
                     <rect
                         x="8"
                         y="8"
                         width="624"
                         height="464"
                         rx="18"
-                        fill={SURFACE}
-                        stroke={STRUCT}
-                        strokeWidth="1.5"
+                        fill="transparent"
+                        stroke="none"
                     />
-                    {/* corner registration ticks */}
-                    <g stroke={accent} strokeWidth="2" opacity="0.7">
-                        <path d="M28 28 h16 M28 28 v16" />
-                        <path d="M612 28 h-16 M612 28 v16" />
-                        <path d="M28 452 h16 M28 452 v-16" />
-                        <path d="M612 452 h-16 M612 452 v-16" />
-                    </g>
 
                     {renderScene(scene, accent)}
                 </svg>

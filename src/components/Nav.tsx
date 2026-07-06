@@ -22,8 +22,14 @@ const navItems: NavItem[] = [
 ];
 
 export default function Nav() {
-    const { platformId } = useLayoutState();
+    const { platformId, activeStage } = useLayoutState();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+    // The hero (slide #1) is a full-page statement — the navbar is hidden
+    // over it so nothing competes with the header + subheader. It returns
+    // the moment the user scrolls into slide #2. Only the home (Polaris)
+    // route is slide-based; the Contact page always shows the nav.
+    const hideNav = platformId === "polaris" && activeStage <= 1;
 
     // Live brand colors from /public/themes.yaml, keyed by product id. Each
     // navItem's `accent` (from products.ts) is only the fallback used until
@@ -49,7 +55,15 @@ export default function Nav() {
     }, [platformId]);
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#e8e3d8] bg-[#faf9f5]/80 backdrop-blur-md px-6 md:px-12 py-3 select-none">
+        <AnimatePresence>
+            {!hideNav && (
+        <motion.header
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="fixed top-0 left-0 right-0 z-50 border-b border-[#e8e3d8] bg-[#faf9f5]/80 backdrop-blur-md px-6 md:px-12 py-3 select-none"
+        >
             <div className="max-w-[96rem] mx-auto flex items-center justify-between">
                 {/* Brand. On the home (Polaris) route, clicking the brand
                   scrolls the slide container back to slide #1 — the hero —
@@ -186,6 +200,8 @@ export default function Nav() {
                     </motion.nav>
                 )}
             </AnimatePresence>
-        </header>
+        </motion.header>
+            )}
+        </AnimatePresence>
     );
 }
