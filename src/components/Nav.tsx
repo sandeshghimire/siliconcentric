@@ -62,7 +62,7 @@ export default function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className="fixed top-0 left-0 right-0 z-50 border-b border-[#e8e3d8] bg-[#faf9f5]/80 backdrop-blur-md px-6 md:px-12 py-3 select-none"
+            className="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-3 select-none"
         >
             <div className="max-w-[96rem] mx-auto flex items-center justify-between">
                 {/* Brand. On the home (Polaris) route, clicking the brand
