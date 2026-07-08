@@ -111,7 +111,7 @@ const BLOCKS: Record<Exclude<DiagramFocus, "overview">, BlockDef> = {
     hal: { x: 60, y: 200, w: 210, h: 54, cy: 227, label: "HAL", sub: "per platform" },
     os: { x: 60, y: 270, w: 210, h: 54, cy: 297, label: "OS", sub: "Yocto · A/B" },
     hardware: { x: 60, y: 340, w: 210, h: 54, cy: 367, label: "HARDWARE", sub: "the DUT" },
-    pysdk: { x: 210, y: 410, w: 220, h: 58, cy: 439, label: "PySDK" },
+    pysdk: { x: 210, y: 410, w: 220, h: 120, cy: 470, label: "PySDK" },
 };
 
 // ── Edges. Each edge lists the focuses that animate it (the block's story).
@@ -164,9 +164,9 @@ export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, focus })
 
     return (
         <div className="w-full h-full flex items-center justify-center p-2 lg:p-4">
-            <div className="w-full max-w-[40rem] aspect-[4/3] relative">
+            <div className="w-full max-w-[40rem] aspect-[8/7] relative">
                 <svg
-                    viewBox="0 0 640 480"
+                    viewBox="0 0 640 560"
                     className="w-full h-full"
                     role="img"
                     aria-hidden="true"
@@ -203,9 +203,9 @@ function Zone({ x, y, w, h, label, kind, fill, border }: { x: number; y: number;
     const labelFill = INK;
     return (
         <g>
-            <rect x={x} y={y} width={w} height={h} rx={14} fill={fill} />
+            <rect x={x} y={y} width={w} height={h} rx={4} fill={fill} />
             {kind === "pcb" ? <PcbDetail x={x} y={y} w={w} h={h} /> : <WorkstationDetail x={x} y={y} w={w} h={h} />}
-            <rect x={x} y={y} width={w} height={h} rx={14} fill="none" stroke={border} strokeWidth={1.4} />
+            <rect x={x} y={y} width={w} height={h} rx={4} fill="none" stroke={border} strokeWidth={1.4} />
             <circle cx={x + w / 2} cy={y + 10} r={3} fill={WORKING} className="diag-blink" />
             <text x={x + w / 2} y={y + 23} fontSize={11} fontWeight={700} fill={labelFill} textAnchor="middle" letterSpacing="2">{label}</text>
         </g>
@@ -218,11 +218,11 @@ function Zone({ x, y, w, h, label, kind, fill, border }: { x: number; y: number;
 function PcbDetail({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
     return (
         <g stroke={COPPER} strokeWidth={1.2} fill="none" opacity={0.8}>
-            <path d={`M${x + 10} ${y + 44} V${y + h - 14}`} />
-            <path d={`M${x + w - 10} ${y + 44} V${y + h - 14}`} />
+            <path d={`M${x + 10} ${y + 44} V${y + h - 14}`} className="diag-flow" style={{ animationDuration: "3.6s" }} />
+            <path d={`M${x + w - 10} ${y + 44} V${y + h - 14}`} className="diag-flow" style={{ animationDuration: "3.6s", animationDelay: "1.4s" }} />
             <rect x={x + 72} y={y + 46} width={30} height={16} rx={1} fill={CHIP} stroke={COPPER} strokeWidth={1} />
             <path d={`M${x + 72} ${y + 50} h-4 M${x + 72} ${y + 58} h-4 M${x + 102} ${y + 50} h4 M${x + 102} ${y + 58} h4`} />
-            <path d={`M${x + 87} ${y + 62} V${y + 72} H${x + 165}`} opacity={0.6} />
+            <path d={`M${x + 87} ${y + 62} V${y + 72} H${x + 165}`} className="diag-flow" style={{ animationDuration: "2.4s", animationDelay: "0.6s" }} opacity={0.6} />
             <circle cx={x + 10} cy={y + 74} r={2.2} fill={COPPER} stroke="none" />
             <circle cx={x + 10} cy={y + 210} r={2.2} fill={COPPER} stroke="none" />
             <circle cx={x + w - 10} cy={y + 130} r={2.2} fill={COPPER} stroke="none" />
@@ -269,13 +269,20 @@ function Block({ b, state, accent }: { b: BlockDef; state: BlockState; accent: s
     return (
         <g opacity={dim ? 0.5 : 1}>
             {active && (
-                <rect x={b.x - 6} y={b.y - 6} width={b.w + 12} height={b.h + 12} rx={13} fill={accent} opacity={0.13} />
+                <rect x={b.x - 6} y={b.y - 6} width={b.w + 12} height={b.h + 12} rx={5} fill={accent} className="diag-halo" />
             )}
             {b.label !== "PySDK" && (
-                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={10} fill={fill} stroke={stroke} strokeWidth={sw} />
+                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={3} fill={fill} stroke={stroke} strokeWidth={sw} />
             )}
             {(active || state === "lit") && b.label !== "PySDK" && (
-                <circle cx={b.x + 14} cy={b.cy} r={4.5} fill={WORKING} className={active ? "diag-pulse" : undefined} />
+                <circle
+                    cx={b.x + 14}
+                    cy={b.cy}
+                    r={4.5}
+                    fill={WORKING}
+                    className="diag-pulse"
+                    style={active ? undefined : { animationDuration: "3.4s", animationDelay: `${(b.cy % 5) * 0.5}s` }}
+                />
             )}
             {/* Red fault marker on the DUT — the IV&V story in one dot. */}
             {b.label === "HARDWARE" && (
@@ -286,30 +293,30 @@ function Block({ b, state, accent }: { b: BlockDef; state: BlockState; accent: s
                 (green = healthy writes) + a sub, in place of the sub line. */}
             {b.label === "RECORDS STORE" ? (
                 <>
-                    <text x={b.x + 28} y={b.cy - 6} fontSize={13} fontWeight={600} fill={labelFill}>{b.label}</text>
+                    <text x={b.x + b.w / 2} y={b.cy - 16} fontSize={13} fontWeight={600} fill={labelFill} textAnchor="middle" dominantBaseline="middle">{b.label}</text>
                     <g>
                         {Array.from({ length: 8 }).map((_, i) => (
                             <rect
                                 key={i}
-                                x={b.x + 18 + i * 22}
+                                x={b.x + 21 + i * 22}
                                 y={b.cy + 6}
                                 width="14"
                                 height="8"
                                 rx="2"
                                 fill={WORKING}
-                                className="diag-blink"
-                                style={{ animationDelay: `${i * 0.16}s` }}
+                                className="diag-write"
+                                style={{ animationDelay: `${i * 0.22}s` }}
                             />
                         ))}
                     </g>
-                    <text x={b.x + 28} y={b.cy + 26} fontSize={9} fill={MUTED}>{b.sub}</text>
+                    <text x={b.x + b.w / 2} y={b.cy + 28} fontSize={9} fill={MUTED} textAnchor="middle" dominantBaseline="middle">{b.sub}</text>
                 </>
             ) : b.label === "PySDK" ? (
                 <PySdkLaptop x={b.x} y={b.y} w={b.w} state={state} accent={accent} />
             ) : (
                 <>
-                    <text x={b.x + 28} y={b.cy - 1} fontSize={13} fontWeight={600} fill={labelFill}>{b.label}</text>
-                    {b.sub && <text x={b.x + 28} y={b.cy + 13} fontSize={10} fill={MUTED}>{b.sub}</text>}
+                    <text x={b.x + b.w / 2} y={b.cy - 7} fontSize={13} fontWeight={600} fill={labelFill} textAnchor="middle" dominantBaseline="middle">{b.label}</text>
+                    {b.sub && <text x={b.x + b.w / 2} y={b.cy + 9} fontSize={10} fill={MUTED} textAnchor="middle" dominantBaseline="middle">{b.sub}</text>}
                 </>
             )}
         </g>
@@ -331,25 +338,47 @@ function PySdkLaptop({ x, y, w, state, accent }: { x: number; y: number; w: numb
     // A real laptop silhouette: a wide shallow base (the body) under a tall
     // lid (the screen). The screen carries the "PySDK" label and the three
     // desktop OSes it runs on as a row of tiles on the display.
-    const lidW = 176;
-    const lidH = 58;
+    const lidW = 200;
+    const lidH = 116;
     const lidX = cx - lidW / 2;
     const lidY = y - 6;
-    const baseW = 196;
+    const baseW = 220;
     const baseH = 10;
     const baseX = cx - baseW / 2;
     const baseY = lidY + lidH;
+    // Unique clip id per instance — the diagram renders once per slide, so a
+    // hard-coded id would collide across the 17 SVGs in the document.
+    const clipId = `pysdk-screen-${React.useId().replace(/:/g, "")}`;
     return (
         <>
+            <defs>
+                <clipPath id={clipId}>
+                    <rect x={lidX} y={lidY} width={lidW} height={lidH} rx={2} />
+                </clipPath>
+            </defs>
             {/* base — wider than the lid, the laptop body */}
-            <rect x={baseX} y={baseY} width={baseW} height={baseH} rx={4} fill={fill} stroke={stroke} strokeWidth={sw} />
+            <rect x={baseX} y={baseY} width={baseW} height={baseH} rx={2} fill={fill} stroke={stroke} strokeWidth={sw} />
             {/* lid — the screen */}
-            <rect x={lidX} y={lidY} width={lidW} height={lidH} rx={5} fill={fill} stroke={stroke} strokeWidth={sw} />
+            <rect x={lidX} y={lidY} width={lidW} height={lidH} rx={2} fill={fill} stroke={stroke} strokeWidth={sw} />
+            {/* screen content, clipped to the lid */}
+            <g clipPath={`url(#${clipId})`}>
+                {/* a faint accent scan traveling across the display */}
+                <rect
+                    x={lidX + 4}
+                    y={lidY + 6}
+                    width={3}
+                    height={lidH - 12}
+                    fill={accent}
+                    opacity={dim ? 0.12 : 0.3}
+                    className="diag-signal"
+                    style={{ "--diag-travel": `${lidW - 11}px` } as React.CSSProperties}
+                />
+            </g>
             {/* camera notch */}
-            <rect x={cx - 10} y={lidY} width={20} height={5} fill={INK} opacity={0.8} />
-            <text x={cx} y={lidY + 20} fontSize={14} fontWeight={700} fill={labelFill} textAnchor="middle">PySDK</text>
+            <rect x={cx - 12} y={lidY} width={24} height={6} fill={INK} opacity={0.8} />
+            <text x={cx} y={lidY + 38} fontSize={16} fontWeight={700} fill={labelFill} textAnchor="middle" dominantBaseline="middle">PySDK</text>
             {/* the three desktop OSes as tiles on the screen */}
-            <PlatformChips cy={lidY + 34} panelX={x} panelW={w} state={state} accent={accent} />
+            <PlatformChips cy={lidY + 64} panelX={x} panelW={w} state={state} accent={accent} />
         </>
     );
 }
@@ -359,7 +388,7 @@ function PySdkLaptop({ x, y, w, state, accent }: { x: number; y: number; w: numb
 function PlatformChips({ cy, panelX, panelW, state, accent }: { cy: number; panelX: number; panelW: number; state: BlockState; accent: string }) {
     const active = state === "active";
     const dim = state === "dim";
-    const chipW = 50;
+    const chipW = 56;
     const gap = 6;
     const total = PYSDK_CHIPS.length * chipW + (PYSDK_CHIPS.length - 1) * gap;
     const startX = panelX + (panelW - total) / 2;
@@ -372,8 +401,8 @@ function PlatformChips({ cy, panelX, panelW, state, accent }: { cy: number; pane
                 const cx = startX + i * (chipW + gap);
                 return (
                     <g key={c}>
-                        <rect x={cx} y={cy + 6} width={chipW} height={14} rx={4} fill={cFill} stroke={cStroke} strokeWidth={active ? 1.5 : 1.1} />
-                        <text x={cx + chipW / 2} y={cy + 16} fontSize={8.5} fill={cText} textAnchor="middle">{c}</text>
+                        <rect x={cx} y={cy + 6} width={chipW} height={18} rx={2} fill={cFill} stroke={cStroke} strokeWidth={active ? 1.5 : 1.1} />
+                        <text x={cx + chipW / 2} y={cy + 15} fontSize={10} fill={cText} textAnchor="middle" dominantBaseline="middle">{c}</text>
                     </g>
                 );
             })}
@@ -387,15 +416,16 @@ function PlatformChips({ cy, panelX, panelW, state, accent }: { cy: number; pane
    stays dashed to mark it as the optional quick-check route. ─────────────── */
 function Edge({ edge, active, accent }: { edge: EdgeDef; active: boolean; accent: string }) {
     const stroke = active ? accent : STRUCT;
-    const animated = active;
-    const baseDash = edge.dashed ? "4 4" : undefined;
+    // Every link flows — the active (story) link bright and fast, the rest a
+    // slow ambient trickle so the whole stack reads as connected and live.
     const shared = {
         stroke,
-        strokeWidth: 2,
+        strokeWidth: active ? 2 : 1.5,
         fill: "none" as const,
-        opacity: active ? 1 : 0.5,
-        className: animated ? "diag-flow" : undefined,
-        strokeDasharray: animated ? undefined : baseDash,
+        opacity: active ? 1 : 0.4,
+        className: "diag-flow",
+        strokeDasharray: edge.dashed ? "6 6" : undefined,
+        style: active ? undefined : { animationDuration: "3s" },
     };
 
     return (
