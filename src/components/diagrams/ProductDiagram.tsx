@@ -5,12 +5,23 @@ import React from "react";
 /**
  * ProductDiagram — the animated SVG that fills one column of the 50/50 slide
  * layout. SiliconCentric's product (Polaris) is ONE connected stack, so this
- * renders a single architecture diagram — TARGET BOARD (Hardware → OS → HAL →
- * Client) bridged by gRPC to the LINUX HOST (Server + Records Store, Dashboard),
- * with the PySDK reaching in from below — and highlights the block the current
- * slide is about. The full diagram (every block, every flow) is always drawn;
- * only the highlight changes per slide, so the page tells one coherent story
- * instead of cycling through unrelated scenes.
+ * renders a single architecture diagram — a TARGET BOARD (PCB) carrying
+ * Hardware → OS → HAL → Client, bridged by gRPC to a LINUX HOST (a workstation
+ * PC) holding Server + Records Store + Dashboard, with the PySDK (a Mac-style
+ * laptop) reaching in from below — and highlights the block the current slide
+ * is about. The full diagram (every block, every flow) is always drawn; only
+ * the highlight changes per slide, so the page tells one coherent story.
+ *
+ * Device character: the board zone is a PCB-green substrate with copper
+ * tracework, vias, and an SOIC chip; the host zone is a gray workstation case
+ * with a vent grille and drive bay; the PySDK is drawn as a laptop (lid + base
+ * + notch) with the three desktop OSes it runs on as chips below.
+ *
+ * Status color semantics: GREEN = working/online, RED = fault. Zone power
+ * LEDs and the per-block "working" dots are green; the HARDWARE (DUT) block
+ * carries a red fault marker — faults are injected into the device under test,
+ * which is the whole point of IV&V. The brand accent (blue) marks the current
+ * slide's focus (border + halo + animated flows) and is distinct from status.
  *
  * Slide → focus mapping lives in `focusForSection` below (driven by the slide
  * `name` from public/yaml/polaris.yaml). Non-component slides theme to a
@@ -21,9 +32,8 @@ import React from "react";
  * CRITICAL animation rule (inherited from the reference): the diagram body is
  * plain static SVG + the `diag-*` CSS keyframes defined in globals.css. There
  * is NO framer-motion inside — only the crossfade in the motion.div at the
- * call site. Any transform-animated element sets `transform-box: fill-box`
- * via its `.diag-*` class so the origin resolves against its own bbox. The
- * global prefers-reduced-motion guard in globals.css neutralizes all of it.
+ * call site. The global prefers-reduced-motion guard in globals.css
+ * neutralizes all of it.
  */
 
 export type DiagramFocus =
@@ -68,6 +78,18 @@ const MUTED = "#9c988d";
 const SURFACE = "#ffffff";
 const TINT = "#faf9f5";
 
+// Device substrates — flat, light.
+const PCB = "#e8ede4"; // pale PCB-green board substrate
+const PCB_BORDER = "#d2dac9";
+const COPPER = "#b08d57"; // traces / pads / vias
+const CHIP = "#16241b"; // SOIC body
+const CASE = "#e7e9ec"; // workstation case gray
+const CASE_BORDER = "#c4c7cc";
+
+// Status semantics — green = working, red = fault.
+const WORKING = "#16a34a";
+const FAULT = "#dc2626";
+
 // ── Block geometry. Board column on the left (stacked bottom→top: Hardware,
 //    OS, HAL, Client), host column on the right (Dashboard, Server, Records),
 //    PySDK centered below reaching up into both. ──────────────────────────
@@ -89,7 +111,7 @@ const BLOCKS: Record<Exclude<DiagramFocus, "overview">, BlockDef> = {
     hal: { x: 60, y: 200, w: 210, h: 54, cy: 227, label: "HAL", sub: "per platform" },
     os: { x: 60, y: 270, w: 210, h: 54, cy: 297, label: "OS", sub: "Yocto · A/B" },
     hardware: { x: 60, y: 340, w: 210, h: 54, cy: 367, label: "HARDWARE", sub: "the DUT" },
-    pysdk: { x: 280, y: 430, w: 80, h: 36, cy: 448, label: "PySDK" },
+    pysdk: { x: 210, y: 410, w: 220, h: 58, cy: 439, label: "PySDK" },
 };
 
 // ── Edges. Each edge lists the focuses that animate it (the block's story).
@@ -106,8 +128,8 @@ const EDGES: EdgeDef[] = [
     { id: "client-server", kind: "path", d: "M270 157 C 312 157 332 195 370 195", label: "gRPC", lx: 296, ly: 168 },
     { id: "server-dashboard", kind: "line", x1: 475, y1: 142, x2: 475, y2: 168, label: "GraphQL", lx: 483, ly: 158 },
     { id: "server-records", kind: "line", x1: 475, y1: 222, x2: 475, y2: 248, label: "write", lx: 483, ly: 238 },
-    { id: "pysdk-server", kind: "path", d: "M320 430 C 320 360 475 360 475 222" },
-    { id: "pysdk-client", kind: "path", d: "M320 430 C 300 340 280 270 270 184", dashed: true },
+    { id: "pysdk-server", kind: "path", d: "M320 404 C 320 330 475 330 475 222" },
+    { id: "pysdk-client", kind: "path", d: "M320 404 C 300 322 280 252 270 184", dashed: true },
 ];
 
 const EDGE_FOCUS: Record<string, DiagramFocus[]> = {
@@ -122,6 +144,15 @@ const EDGE_FOCUS: Record<string, DiagramFocus[]> = {
 };
 
 type BlockState = "active" | "lit" | "dim";
+type ZoneKind = "pcb" | "workstation";
+
+const ZONES: { x: number; y: number; w: number; h: number; label: string; kind: ZoneKind; fill: string; border: string }[] = [
+    { x: 40, y: 58, w: 250, h: 342, label: "TARGET BOARD", kind: "pcb", fill: PCB, border: PCB_BORDER },
+    { x: 350, y: 58, w: 250, h: 282, label: "LINUX HOST", kind: "workstation", fill: CASE, border: CASE_BORDER },
+];
+
+// PySDK ships on all three desktop OSes — shown as chips below the laptop.
+const PYSDK_CHIPS = ["macOS", "Windows", "Linux"];
 
 export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, focus }) => {
     const blockState = (key: DiagramFocus): BlockState => {
@@ -142,11 +173,12 @@ export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, focus })
                     fill="none"
                     fontFamily="var(--font-mono)"
                 >
-                    {/* Zone containers — dashed, transparent, labeled. */}
-                    <rect x="40" y="58" width="250" height="362" rx="14" stroke={STRUCT} strokeWidth="1.2" strokeDasharray="5 5" />
-                    <text x="165" y="76" fontSize="10" fill={MUTED} textAnchor="middle" letterSpacing="2">TARGET BOARD</text>
-                    <rect x="350" y="58" width="250" height="282" rx="14" stroke={STRUCT} strokeWidth="1.2" strokeDasharray="5 5" />
-                    <text x="475" y="76" fontSize="10" fill={MUTED} textAnchor="middle" letterSpacing="2">LINUX HOST</text>
+                    {/* Zone containers — pronounced device character: a PCB
+                        board and a workstation case, each with a flat centered
+                        header (green working dot + label). */}
+                    {ZONES.map((z) => (
+                        <Zone key={z.label} {...z} accent={accent} />
+                    ))}
 
                     {/* Edges first so blocks paint over their endpoints. */}
                     {EDGES.map((e) => (
@@ -163,13 +195,69 @@ export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, focus })
     );
 };
 
+/* ── A zone container with a flat centered header (green working dot + label)
+   over a device-substrate fill. ────────────────────────────────────────── */
+function Zone({ x, y, w, h, label, kind, fill, border }: { x: number; y: number; w: number; h: number; label: string; kind: ZoneKind; fill: string; border: string; accent: string }) {
+    // Flat header: no dark bar — just a centered green working dot above a
+    // centered label. Both substrates are light, so dark labels read on either.
+    const labelFill = INK;
+    return (
+        <g>
+            <rect x={x} y={y} width={w} height={h} rx={14} fill={fill} />
+            {kind === "pcb" ? <PcbDetail x={x} y={y} w={w} h={h} /> : <WorkstationDetail x={x} y={y} w={w} h={h} />}
+            <rect x={x} y={y} width={w} height={h} rx={14} fill="none" stroke={border} strokeWidth={1.4} />
+            <circle cx={x + w / 2} cy={y + 10} r={3} fill={WORKING} className="diag-blink" />
+            <text x={x + w / 2} y={y + 23} fontSize={11} fontWeight={700} fill={labelFill} textAnchor="middle" letterSpacing="2">{label}</text>
+        </g>
+    );
+}
+
+/* ── PCB tracework on the green board substrate: copper bus traces in the
+   side margins, an SOIC chip in the top band with a trace routing to the
+   first component, and vias on the buses. Reads as a real PCB. ─────────── */
+function PcbDetail({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+    return (
+        <g stroke={COPPER} strokeWidth={1.2} fill="none" opacity={0.8}>
+            <path d={`M${x + 10} ${y + 44} V${y + h - 14}`} />
+            <path d={`M${x + w - 10} ${y + 44} V${y + h - 14}`} />
+            <rect x={x + 72} y={y + 46} width={30} height={16} rx={1} fill={CHIP} stroke={COPPER} strokeWidth={1} />
+            <path d={`M${x + 72} ${y + 50} h-4 M${x + 72} ${y + 58} h-4 M${x + 102} ${y + 50} h4 M${x + 102} ${y + 58} h4`} />
+            <path d={`M${x + 87} ${y + 62} V${y + 72} H${x + 165}`} opacity={0.6} />
+            <circle cx={x + 10} cy={y + 74} r={2.2} fill={COPPER} stroke="none" />
+            <circle cx={x + 10} cy={y + 210} r={2.2} fill={COPPER} stroke="none" />
+            <circle cx={x + w - 10} cy={y + 130} r={2.2} fill={COPPER} stroke="none" />
+            <circle cx={x + w - 10} cy={y + 270} r={2.2} fill={COPPER} stroke="none" />
+        </g>
+    );
+}
+
+/* ── Workstation case detail: a vent grille up the left margin, drive-bay
+   lines on the right margin, and a power button with a green LED at the
+   bottom-left. Reads as a desktop workstation tower. ───────────────────── */
+function WorkstationDetail({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+    const vents = Array.from({ length: 9 }, (_, i) => y + 96 + i * 22);
+    return (
+        <g stroke={CASE_BORDER} strokeWidth={1.2} fill="none" opacity={0.7}>
+            {vents.map((sy, i) => (
+                <line key={i} x1={x + 4} y1={sy} x2={x + 16} y2={sy} />
+            ))}
+            <line x1={x + w - 14} y1={y + 96} x2={x + w - 14} y2={y + 252} />
+            <line x1={x + w - 8} y1={y + 96} x2={x + w - 8} y2={y + 252} />
+            <circle cx={x + 10} cy={y + h - 12} r={3.5} stroke={CASE_BORDER} />
+            <circle cx={x + 10} cy={y + h - 12} r={1.6} fill={WORKING} stroke="none" className="diag-blink" />
+        </g>
+    );
+}
+
 /* ── A single block. Three visual states:
    - active: the slide's focus block — accent border, white fill, accent halo,
-     a pulsing accent dot, full opacity.
-   - lit: overview — thin accent border, white fill, static accent dot, full
-     opacity, no pulse.
+     a pulsing GREEN working dot, full opacity.
+   - lit: overview — thin accent border, white fill, static GREEN working dot,
+     full opacity, no pulse.
    - dim: not the focus — hairline border, tinted fill, muted label, the whole
-     group at 0.5 opacity. ─────────────────────────────────────────────── */
+     group at 0.5 opacity, no working dot.
+   The HARDWARE (DUT) block always carries a RED fault marker — faults are
+   injected into the device under test. ─────────────────────────────────── */
 function Block({ b, state, accent }: { b: BlockDef; state: BlockState; accent: string }) {
     const active = state === "active";
     const dim = state === "dim";
@@ -181,15 +269,21 @@ function Block({ b, state, accent }: { b: BlockDef; state: BlockState; accent: s
     return (
         <g opacity={dim ? 0.5 : 1}>
             {active && (
-                <rect x={b.x - 4} y={b.y - 4} width={b.w + 8} height={b.h + 8} rx={12} fill={accent} opacity={0.1} />
+                <rect x={b.x - 6} y={b.y - 6} width={b.w + 12} height={b.h + 12} rx={13} fill={accent} opacity={0.13} />
             )}
-            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={10} fill={fill} stroke={stroke} strokeWidth={sw} />
-            {(active || state === "lit") && (
-                <circle cx={b.x + 14} cy={b.cy} r={4} fill={accent} className={active ? "diag-pulse" : undefined} />
+            {b.label !== "PySDK" && (
+                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={10} fill={fill} stroke={stroke} strokeWidth={sw} />
+            )}
+            {(active || state === "lit") && b.label !== "PySDK" && (
+                <circle cx={b.x + 14} cy={b.cy} r={4.5} fill={WORKING} className={active ? "diag-pulse" : undefined} />
+            )}
+            {/* Red fault marker on the DUT — the IV&V story in one dot. */}
+            {b.label === "HARDWARE" && (
+                <circle cx={b.x + b.w - 14} cy={b.cy} r={4} fill={FAULT} className="diag-blink" />
             )}
 
             {/* Records Store gets a label + a blinking append-only cell row
-                + a sub, in place of the standard sub line. */}
+                (green = healthy writes) + a sub, in place of the sub line. */}
             {b.label === "RECORDS STORE" ? (
                 <>
                     <text x={b.x + 28} y={b.cy - 6} fontSize={13} fontWeight={600} fill={labelFill}>{b.label}</text>
@@ -202,7 +296,7 @@ function Block({ b, state, accent }: { b: BlockDef; state: BlockState; accent: s
                                 width="14"
                                 height="8"
                                 rx="2"
-                                fill={accent}
+                                fill={WORKING}
                                 className="diag-blink"
                                 style={{ animationDelay: `${i * 0.16}s` }}
                             />
@@ -211,13 +305,78 @@ function Block({ b, state, accent }: { b: BlockDef; state: BlockState; accent: s
                     <text x={b.x + 28} y={b.cy + 26} fontSize={9} fill={MUTED}>{b.sub}</text>
                 </>
             ) : b.label === "PySDK" ? (
-                <text x={b.x + b.w / 2} y={b.cy + 4} fontSize={13} fontWeight={600} fill={labelFill} textAnchor="middle">{b.label}</text>
+                <PySdkLaptop x={b.x} y={b.y} w={b.w} state={state} accent={accent} />
             ) : (
                 <>
                     <text x={b.x + 28} y={b.cy - 1} fontSize={13} fontWeight={600} fill={labelFill}>{b.label}</text>
                     {b.sub && <text x={b.x + 28} y={b.cy + 13} fontSize={10} fill={MUTED}>{b.sub}</text>}
                 </>
             )}
+        </g>
+    );
+}
+
+/* ── PySDK drawn as a Mac-style laptop: a thin rounded lid (screen) with a
+   subtle notch, a shallow base, and the three desktop OSes it runs on as a
+   chip row below. State drives stroke/fill like a block; the active halo
+   comes from the parent Block. ────────────────────────────────────────── */
+function PySdkLaptop({ x, y, w, state, accent }: { x: number; y: number; w: number; state: BlockState; accent: string }) {
+    const active = state === "active";
+    const dim = state === "dim";
+    const stroke = active ? accent : dim ? STRUCT : accent;
+    const sw = active ? 2.5 : dim ? 1.3 : 1.4;
+    const fill = dim ? TINT : SURFACE;
+    const labelFill = dim ? MUTED : INK;
+    const cx = x + w / 2;
+    // A real laptop silhouette: a wide shallow base (the body) under a tall
+    // lid (the screen). The screen carries the "PySDK" label and the three
+    // desktop OSes it runs on as a row of tiles on the display.
+    const lidW = 176;
+    const lidH = 58;
+    const lidX = cx - lidW / 2;
+    const lidY = y - 6;
+    const baseW = 196;
+    const baseH = 10;
+    const baseX = cx - baseW / 2;
+    const baseY = lidY + lidH;
+    return (
+        <>
+            {/* base — wider than the lid, the laptop body */}
+            <rect x={baseX} y={baseY} width={baseW} height={baseH} rx={4} fill={fill} stroke={stroke} strokeWidth={sw} />
+            {/* lid — the screen */}
+            <rect x={lidX} y={lidY} width={lidW} height={lidH} rx={5} fill={fill} stroke={stroke} strokeWidth={sw} />
+            {/* camera notch */}
+            <rect x={cx - 10} y={lidY} width={20} height={5} fill={INK} opacity={0.8} />
+            <text x={cx} y={lidY + 20} fontSize={14} fontWeight={700} fill={labelFill} textAnchor="middle">PySDK</text>
+            {/* the three desktop OSes as tiles on the screen */}
+            <PlatformChips cy={lidY + 34} panelX={x} panelW={w} state={state} accent={accent} />
+        </>
+    );
+}
+
+/* ── The three desktop OSes PySDK runs on, as small chips in a row. They
+   follow the block's state: accent-bordered when active/lit, faint when dim. */
+function PlatformChips({ cy, panelX, panelW, state, accent }: { cy: number; panelX: number; panelW: number; state: BlockState; accent: string }) {
+    const active = state === "active";
+    const dim = state === "dim";
+    const chipW = 50;
+    const gap = 6;
+    const total = PYSDK_CHIPS.length * chipW + (PYSDK_CHIPS.length - 1) * gap;
+    const startX = panelX + (panelW - total) / 2;
+    const cStroke = active ? accent : dim ? STRUCT : accent;
+    const cFill = dim ? TINT : SURFACE;
+    const cText = dim ? MUTED : INK;
+    return (
+        <g>
+            {PYSDK_CHIPS.map((c, i) => {
+                const cx = startX + i * (chipW + gap);
+                return (
+                    <g key={c}>
+                        <rect x={cx} y={cy + 6} width={chipW} height={14} rx={4} fill={cFill} stroke={cStroke} strokeWidth={active ? 1.5 : 1.1} />
+                        <text x={cx + chipW / 2} y={cy + 16} fontSize={8.5} fill={cText} textAnchor="middle">{c}</text>
+                    </g>
+                );
+            })}
         </g>
     );
 }
