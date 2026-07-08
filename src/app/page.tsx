@@ -18,7 +18,6 @@ export default function Home() {
             name={HOME_META.name}
             tagline={HOME_META.tagline}
             accent={HOME_META.accent}
-            counterBase={HOME_META.counterBase}
             sections={doc.sections}
             brochureUrl={`/brochure/${HOME_SLUG}-brochure.pdf`}
             powerpointUrl={`/powerpoint/${HOME_SLUG}-powerpoint.pdf`}

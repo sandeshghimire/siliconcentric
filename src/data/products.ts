@@ -11,7 +11,6 @@ export interface ProductMeta {
     name: string;
     tagline: string; // the chip-family analog shown in the slide kicker
     accent: string; // CSS hex color
-    counterBase: number;
     blurb: string; // short description used in metadata + the home product cards
 }
 
@@ -21,7 +20,6 @@ export const products: ProductMeta[] = [
         name: "Polaris",
         tagline: "Independent V&V",
         accent: "#2563b0",
-        counterBase: 10,
         blurb:
             "Independent Verification & Validation on the bench — custom OS, HAL, client, server, and web UI built for your silicon. No source-code access.",
     },

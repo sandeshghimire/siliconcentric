@@ -4,34 +4,132 @@ import React from "react";
 
 /**
  * ProductDiagram — the animated SVG that fills one column of the 50/50 slide
- * layout. SiliconCentric's product (Polaris) is not a silicon platform with a
- * boot chain, so instead of per-stage boot diagrams this
- * cycles through a small set of domain-appropriate "scenes" (the connected
- * stack, a layered stack, the append-only records store, an oscilloscope with
- * fault injection, a bus grid, a sensor array, a server-to-boards network, and
- * a pipeline) chosen by the slide index and tinted by the product accent.
+ * layout. SiliconCentric's product (Polaris) is ONE connected stack, so this
+ * renders a single architecture diagram — TARGET BOARD (Hardware → OS → HAL →
+ * Client) bridged by gRPC to the LINUX HOST (Server + Records Store, Dashboard),
+ * with the PySDK reaching in from below — and highlights the block the current
+ * slide is about. The full diagram (every block, every flow) is always drawn;
+ * only the highlight changes per slide, so the page tells one coherent story
+ * instead of cycling through unrelated scenes.
  *
- * CRITICAL animation rule (inherited from the reference): the scene bodies are
+ * Slide → focus mapping lives in `focusForSection` below (driven by the slide
+ * `name` from public/yaml/polaris.yaml). Non-component slides theme to a
+ * relevant block: Test Modes / Test Types / Compliance → Records Store,
+ * Platform Integration / Reference Platforms → Hardware, everything else →
+ * overview (all blocks lit, no single highlight).
+ *
+ * CRITICAL animation rule (inherited from the reference): the diagram body is
  * plain static SVG + the `diag-*` CSS keyframes defined in globals.css. There
- * is NO framer-motion inside a scene — only the crossfade in <DiagramSwap> at
- * the call site. Any transform-animated element sets `transform-box: fill-box`
- * via the `.diag-*` class so the origin resolves against its own bbox.
+ * is NO framer-motion inside — only the crossfade in the motion.div at the
+ * call site. Any transform-animated element sets `transform-box: fill-box`
+ * via its `.diag-*` class so the origin resolves against its own bbox. The
+ * global prefers-reduced-motion guard in globals.css neutralizes all of it.
  */
+
+export type DiagramFocus =
+    | "overview"
+    | "hardware"
+    | "os"
+    | "hal"
+    | "client"
+    | "server"
+    | "dashboard"
+    | "pysdk"
+    | "records";
+
+const FOCUS_BY_NAME: Record<string, DiagramFocus> = {
+    architecture: "overview",
+    "polaris os": "os",
+    "polaris hal": "hal",
+    "polaris client": "client",
+    "polaris server": "server",
+    "polaris dashboard": "dashboard",
+    "polaris pysdk": "pysdk",
+    "test modes": "records",
+    "test types": "records",
+    "platform integration": "hardware",
+    "reference platforms": "hardware",
+    compliance: "records",
+};
+
+/** Map a slide's `name` (from public/yaml/polaris.yaml) to a diagram focus. */
+export function focusForSection(name: string): DiagramFocus {
+    return FOCUS_BY_NAME[name.trim().toLowerCase()] ?? "overview";
+}
 
 interface ProductDiagramProps {
     accent: string;
-    index: number; // 0-based slide index
+    focus: DiagramFocus;
 }
 
-const SCENE_COUNT = 8;
-
-const STRUCT = "#d9d4c7"; // hairline structure stroke
+const STRUCT = "#d9d4c7"; // hairline structure stroke / dimmed border
 const INK = "#1f1e1c";
 const MUTED = "#9c988d";
 const SURFACE = "#ffffff";
+const TINT = "#faf9f5";
 
-export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, index }) => {
-    const scene = ((index % SCENE_COUNT) + SCENE_COUNT) % SCENE_COUNT;
+// ── Block geometry. Board column on the left (stacked bottom→top: Hardware,
+//    OS, HAL, Client), host column on the right (Dashboard, Server, Records),
+//    PySDK centered below reaching up into both. ──────────────────────────
+interface BlockDef {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    cy: number;
+    label: string;
+    sub?: string;
+}
+
+const BLOCKS: Record<Exclude<DiagramFocus, "overview">, BlockDef> = {
+    dashboard: { x: 370, y: 88, w: 210, h: 54, cy: 115, label: "DASHBOARD", sub: "operator console" },
+    server: { x: 370, y: 168, w: 210, h: 54, cy: 195, label: "SERVER", sub: "orchestration" },
+    records: { x: 370, y: 248, w: 210, h: 70, cy: 283, label: "RECORDS STORE", sub: "append-only" },
+    client: { x: 60, y: 130, w: 210, h: 54, cy: 157, label: "CLIENT", sub: "on the DUT" },
+    hal: { x: 60, y: 200, w: 210, h: 54, cy: 227, label: "HAL", sub: "per platform" },
+    os: { x: 60, y: 270, w: 210, h: 54, cy: 297, label: "OS", sub: "Yocto · A/B" },
+    hardware: { x: 60, y: 340, w: 210, h: 54, cy: 367, label: "HARDWARE", sub: "the DUT" },
+    pysdk: { x: 280, y: 430, w: 80, h: 36, cy: 448, label: "PySDK" },
+};
+
+// ── Edges. Each edge lists the focuses that animate it (the block's story).
+//    `overview` animates every edge gently. The pysdk→client direct path is
+//    drawn dashed at all times to read as the optional/quick-check path. ──
+type EdgeDef =
+    | { id: string; kind: "line"; x1: number; y1: number; x2: number; y2: number; label?: string; lx?: number; ly?: number; dashed?: boolean }
+    | { id: string; kind: "path"; d: string; label?: string; lx?: number; ly?: number; dashed?: boolean };
+
+const EDGES: EdgeDef[] = [
+    { id: "hw-os", kind: "line", x1: 165, y1: 324, x2: 165, y2: 340 },
+    { id: "os-hal", kind: "line", x1: 165, y1: 254, x2: 165, y2: 270 },
+    { id: "hal-client", kind: "line", x1: 165, y1: 184, x2: 165, y2: 200, label: "HAL API", lx: 173, ly: 196 },
+    { id: "client-server", kind: "path", d: "M270 157 C 312 157 332 195 370 195", label: "gRPC", lx: 296, ly: 168 },
+    { id: "server-dashboard", kind: "line", x1: 475, y1: 142, x2: 475, y2: 168, label: "GraphQL", lx: 483, ly: 158 },
+    { id: "server-records", kind: "line", x1: 475, y1: 222, x2: 475, y2: 248, label: "write", lx: 483, ly: 238 },
+    { id: "pysdk-server", kind: "path", d: "M320 430 C 320 360 475 360 475 222" },
+    { id: "pysdk-client", kind: "path", d: "M320 430 C 300 340 280 270 270 184", dashed: true },
+];
+
+const EDGE_FOCUS: Record<string, DiagramFocus[]> = {
+    "hw-os": ["hardware", "os", "hal"],
+    "os-hal": ["os", "hal"],
+    "hal-client": ["hal", "client"],
+    "client-server": ["client", "server"],
+    "server-dashboard": ["server", "dashboard"],
+    "server-records": ["server", "records"],
+    "pysdk-server": ["pysdk", "server"],
+    "pysdk-client": ["pysdk", "client"],
+};
+
+type BlockState = "active" | "lit" | "dim";
+
+export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, focus }) => {
+    const blockState = (key: DiagramFocus): BlockState => {
+        if (focus === "overview") return "lit";
+        return focus === key ? "active" : "dim";
+    };
+    const edgeActive = (id: string): boolean =>
+        focus === "overview" || EDGE_FOCUS[id].includes(focus);
 
     return (
         <div className="w-full h-full flex items-center justify-center p-2 lg:p-4">
@@ -42,286 +140,115 @@ export const ProductDiagram: React.FC<ProductDiagramProps> = ({ accent, index })
                     role="img"
                     aria-hidden="true"
                     fill="none"
+                    fontFamily="var(--font-mono)"
                 >
-                    {/* Frame — borderless and transparent so the diagram
-                      blends into the page surface instead of reading as a
-                      floating white card. The corner registration ticks are
-                      dropped too; they only framed the old bordered card. */}
-                    <rect
-                        x="8"
-                        y="8"
-                        width="624"
-                        height="464"
-                        rx="18"
-                        fill="transparent"
-                        stroke="none"
-                    />
+                    {/* Zone containers — dashed, transparent, labeled. */}
+                    <rect x="40" y="58" width="250" height="362" rx="14" stroke={STRUCT} strokeWidth="1.2" strokeDasharray="5 5" />
+                    <text x="165" y="76" fontSize="10" fill={MUTED} textAnchor="middle" letterSpacing="2">TARGET BOARD</text>
+                    <rect x="350" y="58" width="250" height="282" rx="14" stroke={STRUCT} strokeWidth="1.2" strokeDasharray="5 5" />
+                    <text x="475" y="76" fontSize="10" fill={MUTED} textAnchor="middle" letterSpacing="2">LINUX HOST</text>
 
-                    {renderScene(scene, accent)}
+                    {/* Edges first so blocks paint over their endpoints. */}
+                    {EDGES.map((e) => (
+                        <Edge key={e.id} edge={e} active={edgeActive(e.id)} accent={accent} />
+                    ))}
+
+                    {/* Blocks. */}
+                    {(Object.keys(BLOCKS) as Array<keyof typeof BLOCKS>).map((key) => (
+                        <Block key={key} b={BLOCKS[key]} state={blockState(key)} accent={accent} />
+                    ))}
                 </svg>
             </div>
         </div>
     );
 };
 
-function renderScene(scene: number, accent: string): React.ReactNode {
-    switch (scene) {
-        case 0:
-            return <ConnectedStack accent={accent} />;
-        case 1:
-            return <LayeredStack accent={accent} />;
-        case 2:
-            return <RecordsStore accent={accent} />;
-        case 3:
-            return <Oscilloscope accent={accent} />;
-        case 4:
-            return <BusGrid accent={accent} />;
-        case 5:
-            return <SensorArray accent={accent} />;
-        case 6:
-            return <ServerNetwork accent={accent} />;
-        default:
-            return <Pipeline accent={accent} />;
-    }
-}
+/* ── A single block. Three visual states:
+   - active: the slide's focus block — accent border, white fill, accent halo,
+     a pulsing accent dot, full opacity.
+   - lit: overview — thin accent border, white fill, static accent dot, full
+     opacity, no pulse.
+   - dim: not the focus — hairline border, tinted fill, muted label, the whole
+     group at 0.5 opacity. ─────────────────────────────────────────────── */
+function Block({ b, state, accent }: { b: BlockDef; state: BlockState; accent: string }) {
+    const active = state === "active";
+    const dim = state === "dim";
+    const stroke = active ? accent : dim ? STRUCT : accent;
+    const sw = active ? 2.5 : dim ? 1.3 : 1.4;
+    const fill = dim ? TINT : SURFACE;
+    const labelFill = dim ? MUTED : INK;
 
-/* ── Scene 0: the connected stack — Polaris tiers into one records store ── */
-function ConnectedStack({ accent }: { accent: string }) {
-    const nodes = [
-        { x: 110, label: "CLIENT", sub: "on the DUT" },
-        { x: 320, label: "SERVER", sub: "orchestration" },
-        { x: 530, label: "CONSOLE", sub: "web UI · SDK" },
-    ];
     return (
-        <g fontFamily="var(--font-mono)">
-            {nodes.map((n) => (
-                <g key={n.label}>
-                    <line x1={n.x} y1="150" x2={n.x} y2="300" stroke={STRUCT} strokeWidth="2" className="diag-flow" style={{ stroke: accent }} />
-                    <rect x={n.x - 70} y="90" width="140" height="62" rx="10" fill={SURFACE} stroke={accent} strokeWidth="1.5" />
-                    <circle cx={n.x - 50} cy="121" r="5" fill={accent} className="diag-pulse" />
-                    <text x={n.x - 34} y="116" fontSize="14" fill={INK} fontWeight="600">{n.label}</text>
-                    <text x={n.x - 34} y="134" fontSize="10" fill={MUTED}>{n.sub}</text>
-                </g>
-            ))}
-            {/* records store */}
-            <rect x="150" y="300" width="340" height="90" rx="12" fill="#faf9f5" stroke={STRUCT} strokeWidth="1.5" />
-            <text x="320" y="334" fontSize="13" fill={INK} fontWeight="600" textAnchor="middle">RECORDS STORE</text>
-            <text x="320" y="354" fontSize="10" fill={MUTED} textAnchor="middle">append-only · version-pinned · operator-attributed</text>
-            <g>
-                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                    <rect
-                        key={i}
-                        x={176 + i * 36}
-                        y="366"
-                        width="26"
-                        height="10"
-                        rx="2"
-                        fill={accent}
-                        opacity="0.8"
-                        className="diag-blink"
-                        style={{ animationDelay: `${i * 0.18}s` }}
-                    />
-                ))}
-            </g>
-        </g>
-    );
-}
+        <g opacity={dim ? 0.5 : 1}>
+            {active && (
+                <rect x={b.x - 4} y={b.y - 4} width={b.w + 8} height={b.h + 8} rx={12} fill={accent} opacity={0.1} />
+            )}
+            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={10} fill={fill} stroke={stroke} strokeWidth={sw} />
+            {(active || state === "lit") && (
+                <circle cx={b.x + 14} cy={b.cy} r={4} fill={accent} className={active ? "diag-pulse" : undefined} />
+            )}
 
-/* ── Scene 1: layered stack (OS / HAL / Client / Server / UI) ── */
-function LayeredStack({ accent }: { accent: string }) {
-    const layers = ["Web UI · SDK · API", "Server — orchestration", "Client — on the DUT", "HAL — per platform", "Custom Yocto OS"];
-    return (
-        <g fontFamily="var(--font-mono)">
-            {layers.map((l, i) => {
-                const y = 120 + i * 52;
-                const active = i === 2;
-                return (
-                    <g key={l}>
-                        <rect x="150" y={y} width="340" height="42" rx="8" fill={active ? SURFACE : "#faf9f5"} stroke={active ? accent : STRUCT} strokeWidth={active ? 2 : 1.3} />
-                        <text x="320" y={y + 26} fontSize="13" fill={INK} textAnchor="middle">{l}</text>
-                        {i < layers.length - 1 && (
-                            <circle cx="320" cy={y + 47} r="3" fill={accent} className="diag-signal" style={{ ["--diag-travel" as string]: "0px", animationDelay: `${i * 0.2}s` }} />
-                        )}
-                    </g>
-                );
-            })}
-            <text x="320" y="96" fontSize="12" fill={MUTED} textAnchor="middle" letterSpacing="2">ONE MODULAR STACK</text>
-        </g>
-    );
-}
-
-/* ── Scene 2: append-only records store filling ── */
-function RecordsStore({ accent }: { accent: string }) {
-    return (
-        <g fontFamily="var(--font-mono)">
-            <text x="320" y="92" fontSize="12" fill={MUTED} textAnchor="middle" letterSpacing="2">APPEND-ONLY RECORDS</text>
-            <rect x="120" y="120" width="400" height="250" rx="12" fill="#faf9f5" stroke={STRUCT} strokeWidth="1.5" />
-            {[0, 1, 2, 3, 4, 5].map((row) => (
-                <g key={row}>
-                    {[0, 1, 2, 3, 4, 5, 6].map((col) => {
-                        const i = row * 7 + col;
-                        return (
+            {/* Records Store gets a label + a blinking append-only cell row
+                + a sub, in place of the standard sub line. */}
+            {b.label === "RECORDS STORE" ? (
+                <>
+                    <text x={b.x + 28} y={b.cy - 6} fontSize={13} fontWeight={600} fill={labelFill}>{b.label}</text>
+                    <g>
+                        {Array.from({ length: 8 }).map((_, i) => (
                             <rect
-                                key={col}
-                                x={148 + col * 50}
-                                y={146 + row * 38}
-                                width="40"
-                                height="26"
-                                rx="4"
+                                key={i}
+                                x={b.x + 18 + i * 22}
+                                y={b.cy + 6}
+                                width="14"
+                                height="8"
+                                rx="2"
                                 fill={accent}
-                                opacity="0.85"
-                                className="diag-flood"
-                                style={{ animationDelay: `${(i % 14) * 0.12}s` }}
+                                className="diag-blink"
+                                style={{ animationDelay: `${i * 0.16}s` }}
                             />
-                        );
-                    })}
-                </g>
-            ))}
-            <text x="320" y="358" fontSize="10" fill={MUTED} textAnchor="middle">timestamped · tamper-evident · audit-ready</text>
-        </g>
-    );
-}
-
-/* ── Scene 3: oscilloscope with a fault-injection spike ── */
-function Oscilloscope({ accent }: { accent: string }) {
-    return (
-        <g fontFamily="var(--font-mono)">
-            <text x="320" y="92" fontSize="12" fill={MUTED} textAnchor="middle" letterSpacing="2">STIMULUS · RESPONSE</text>
-            <rect x="110" y="120" width="420" height="250" rx="12" fill="#0e1116" stroke={STRUCT} strokeWidth="1.5" />
-            {/* grid */}
-            <g stroke="#24303a" strokeWidth="1">
-                {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-                    <line key={`v${i}`} x1={110 + i * 52.5} y1="120" x2={110 + i * 52.5} y2="370" />
-                ))}
-                {[1, 2, 3, 4].map((i) => (
-                    <line key={`h${i}`} x1="110" y1={120 + i * 50} x2="530" y2={120 + i * 50} />
-                ))}
-            </g>
-            {/* baseline waveform with a spike (the injected fault) */}
-            <path
-                d="M120 245 q26 0 40 0 q14 -45 28 0 q14 45 28 0 q26 0 40 0 q14 -45 28 0 q14 45 28 0 q14 -80 22 0 q8 80 22 0 q26 0 40 0 q14 -45 28 0 q14 45 28 0 q26 0 40 0"
-                stroke={accent}
-                strokeWidth="2.5"
-                fill="none"
-                strokeLinecap="round"
-            />
-            {/* scanning beam */}
-            <g style={{ clipPath: "inset(0)" }}>
-                <rect x="110" y="120" width="3" height="250" fill={accent} opacity="0.5" className="diag-sweep" style={{ transformBox: "view-box" } as React.CSSProperties} />
-            </g>
-            <circle cx="318" cy="180" r="6" fill={accent} className="diag-pulse" />
-            <text x="318" y="408" fontSize="10" fill={MUTED} textAnchor="middle">single-bit fault injected · repeatable to the cycle</text>
-        </g>
-    );
-}
-
-/* ── Scene 4: bus grid with traveling packets ── */
-function BusGrid({ accent }: { accent: string }) {
-    const buses = ["CAN-FD", "EtherCAT", "PROFINET", "Ethernet", "SPI / I²C"];
-    return (
-        <g fontFamily="var(--font-mono)">
-            <text x="320" y="92" fontSize="12" fill={MUTED} textAnchor="middle" letterSpacing="2">BUS EMULATION</text>
-            {buses.map((b, i) => {
-                const y = 130 + i * 50;
-                return (
-                    <g key={b}>
-                        <text x="120" y={y + 5} fontSize="11" fill={INK}>{b}</text>
-                        <line x1="210" y1={y} x2="520" y2={y} stroke={STRUCT} strokeWidth="2" />
-                        <line x1="210" y1={y} x2="520" y2={y} stroke={accent} strokeWidth="2" className="diag-flow" opacity="0.6" />
-                        <rect
-                            x="210"
-                            y={y - 5}
-                            width="14"
-                            height="10"
-                            rx="2"
-                            fill={accent}
-                            className="diag-packet"
-                            style={{ ["--diag-travel" as string]: "296px", animationDelay: `${i * 0.4}s` }}
-                        />
+                        ))}
                     </g>
-                );
-            })}
-            <circle cx="540" cy="130" r="4" fill={accent} className="diag-blink" />
-            <circle cx="540" cy="330" r="4" fill={accent} className="diag-blink" style={{ animationDelay: "0.5s" }} />
+                    <text x={b.x + 28} y={b.cy + 26} fontSize={9} fill={MUTED}>{b.sub}</text>
+                </>
+            ) : b.label === "PySDK" ? (
+                <text x={b.x + b.w / 2} y={b.cy + 4} fontSize={13} fontWeight={600} fill={labelFill} textAnchor="middle">{b.label}</text>
+            ) : (
+                <>
+                    <text x={b.x + 28} y={b.cy - 1} fontSize={13} fontWeight={600} fill={labelFill}>{b.label}</text>
+                    {b.sub && <text x={b.x + 28} y={b.cy + 13} fontSize={10} fill={MUTED}>{b.sub}</text>}
+                </>
+            )}
         </g>
     );
 }
 
-/* ── Scene 5: radial sensor array around a hub ── */
-function SensorArray({ accent }: { accent: string }) {
-    const cx = 320;
-    const cy = 250;
-    const r = 130;
-    const count = 11;
-    return (
-        <g fontFamily="var(--font-mono)">
-            <text x="320" y="92" fontSize="12" fill={MUTED} textAnchor="middle" letterSpacing="2">11 ONBOARD SENSORS</text>
-            {Array.from({ length: count }).map((_, i) => {
-                const a = (i / count) * Math.PI * 2 - Math.PI / 2;
-                const x = cx + Math.cos(a) * r;
-                const y = cy + Math.sin(a) * r;
-                return (
-                    <g key={i}>
-                        <line x1={cx} y1={cy} x2={x} y2={y} stroke={STRUCT} strokeWidth="1.5" />
-                        <line x1={cx} y1={cy} x2={x} y2={y} stroke={accent} strokeWidth="1.5" className="diag-flow" opacity="0.5" />
-                        <circle cx={x} cy={y} r="11" fill={SURFACE} stroke={accent} strokeWidth="1.5" />
-                        <circle cx={x} cy={y} r="4" fill={accent} className="diag-pulse" style={{ animationDelay: `${i * 0.15}s` }} />
-                    </g>
-                );
-            })}
-            <circle cx={cx} cy={cy} r="34" fill="#faf9f5" stroke={accent} strokeWidth="2" />
-            <text x={cx} y={cy + 4} fontSize="11" fill={INK} textAnchor="middle" fontWeight="600">POLARIS</text>
-        </g>
-    );
-}
+/* ── A single connection. When active (or overview), it strokes in the accent
+   with the `diag-flow` keyframe so dashes travel along the link — the "story"
+   flow. Otherwise it is a faint static hairline; the direct pysdk→client path
+   stays dashed to mark it as the optional quick-check route. ─────────────── */
+function Edge({ edge, active, accent }: { edge: EdgeDef; active: boolean; accent: string }) {
+    const stroke = active ? accent : STRUCT;
+    const animated = active;
+    const baseDash = edge.dashed ? "4 4" : undefined;
+    const shared = {
+        stroke,
+        strokeWidth: 2,
+        fill: "none" as const,
+        opacity: active ? 1 : 0.5,
+        className: animated ? "diag-flow" : undefined,
+        strokeDasharray: animated ? undefined : baseDash,
+    };
 
-/* ── Scene 6: one server orchestrating many boards ── */
-function ServerNetwork({ accent }: { accent: string }) {
-    const boards = [
-        { x: 470, y: 130 },
-        { x: 510, y: 240 },
-        { x: 470, y: 350 },
-    ];
     return (
-        <g fontFamily="var(--font-mono)">
-            <text x="320" y="92" fontSize="12" fill={MUTED} textAnchor="middle" letterSpacing="2">ONE SERVER · MANY BOARDS</text>
-            {/* server */}
-            <rect x="110" y="190" width="150" height="100" rx="12" fill={SURFACE} stroke={accent} strokeWidth="2" />
-            <text x="185" y="232" fontSize="13" fill={INK} textAnchor="middle" fontWeight="600">SERVER</text>
-            <text x="185" y="252" fontSize="10" fill={MUTED} textAnchor="middle">orchestrator</text>
-            <circle cx="130" cy="210" r="4" fill={accent} className="diag-blink" />
-            {boards.map((b, i) => (
-                <g key={i}>
-                    <path d={`M260 240 C 360 240, 360 ${b.y + 30}, ${b.x} ${b.y + 30}`} stroke={STRUCT} strokeWidth="2" fill="none" />
-                    <path d={`M260 240 C 360 240, 360 ${b.y + 30}, ${b.x} ${b.y + 30}`} stroke={accent} strokeWidth="2" fill="none" className="diag-flow" opacity="0.6" />
-                    <rect x={b.x} y={b.y} width="90" height="60" rx="8" fill="#faf9f5" stroke={STRUCT} strokeWidth="1.5" />
-                    <text x={b.x + 45} y={b.y + 35} fontSize="10" fill={INK} textAnchor="middle">DUT {i + 1}</text>
-                    <circle cx={b.x + 14} cy={b.y + 16} r="3.5" fill={accent} className="diag-pulse" style={{ animationDelay: `${i * 0.3}s` }} />
-                </g>
-            ))}
-        </g>
-    );
-}
-
-/* ── Scene 7: a left-to-right run pipeline ── */
-function Pipeline({ accent }: { accent: string }) {
-    const stages = ["arm", "run", "capture", "record"];
-    return (
-        <g fontFamily="var(--font-mono)">
-            <text x="320" y="100" fontSize="12" fill={MUTED} textAnchor="middle" letterSpacing="2">RUN PIPELINE</text>
-            <line x1="120" y1="250" x2="520" y2="250" stroke={STRUCT} strokeWidth="2" />
-            <rect x="120" y="247" width="20" height="6" rx="3" fill={accent} className="diag-signal" style={{ ["--diag-travel" as string]: "380px" }} />
-            {stages.map((s, i) => {
-                const x = 130 + i * 130;
-                return (
-                    <g key={s}>
-                        <rect x={x} y="218" width="100" height="64" rx="10" fill={SURFACE} stroke={accent} strokeWidth="1.5" />
-                        <text x={x + 50} y="246" fontSize="13" fill={INK} textAnchor="middle" fontWeight="600">{`0${i + 1}`}</text>
-                        <text x={x + 50} y="266" fontSize="11" fill={MUTED} textAnchor="middle">{s}</text>
-                        <circle cx={x + 50} cy="305" r="4" fill={accent} className="diag-blink" style={{ animationDelay: `${i * 0.25}s` }} />
-                    </g>
-                );
-            })}
+        <g>
+            {edge.kind === "line" ? (
+                <line x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} {...shared} />
+            ) : (
+                <path d={edge.d} {...shared} />
+            )}
+            {edge.label && (
+                <text x={edge.lx} y={edge.ly} fontSize={9} fill={active ? accent : MUTED} letterSpacing="1">{edge.label}</text>
+            )}
         </g>
     );
 }

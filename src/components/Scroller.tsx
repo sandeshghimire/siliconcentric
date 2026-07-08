@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLayoutState } from "./LayoutContext";
-import { ProductDiagram } from "./diagrams/ProductDiagram";
+import { ProductDiagram, focusForSection } from "./diagrams/ProductDiagram";
 import SlideBackground from "./SlideBackground";
 import { useTheme } from "@/hooks/useTheme";
 import type { ContentSection } from "@/lib/content";
@@ -14,7 +14,6 @@ interface ScrollerProps {
     name: string;
     tagline: string;
     accent: string;
-    counterBase: number;
     sections: ContentSection[];
     brochureUrl: string;
     powerpointUrl: string;
@@ -29,7 +28,6 @@ export default function Scroller({
     name,
     tagline,
     accent: accentProp,
-    counterBase,
     sections,
     brochureUrl,
     powerpointUrl,
@@ -107,9 +105,13 @@ export default function Scroller({
                     const bullets = section.bullets ?? [];
                     // Alternate columns: odd stages = text left / diagram right.
                     const diagramFirst = stage % 2 === 0;
-                    const counterLabel = `${String(stage + counterBase).padStart(2, "0")} / ${String(
-                        counterBase + total
-                    ).padStart(2, "0")}`;
+                    // Slide number mirrors the visible slide position (01-based)
+                    // and the total is the real section count, so the counter
+                    // reads as "slide N of <total>" without an arbitrary offset.
+                    const counterLabel = `${String(stage).padStart(2, "0")} / ${String(total).padStart(
+                        2,
+                        "0"
+                    )}`;
 
                     // Slide 1 is the full-page hero: an atmospheric
                     // background, a single header, and a subheader. No eyebrow,
@@ -327,7 +329,7 @@ export default function Scroller({
                                     className={`hidden lg:flex lg:flex-[0_1_40rem] lg:max-w-[40rem] aspect-[4/3] relative z-10 items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
                                         }`}
                                 >
-                                    <ProductDiagram accent={accent} index={i} />
+                                    <ProductDiagram accent={accent} focus={focusForSection(section.name)} />
                                 </motion.div>
                             </div>
                             )}
