@@ -172,13 +172,13 @@ export default function Scroller({
                                                 reducedMotion
                                                     ? { duration: 0 }
                                                     : {
-                                                          duration: 2.4,
-                                                          delay: 1.1,
-                                                          repeat: Infinity,
-                                                          repeatDelay: 0.4,
-                                                          ease: "easeInOut",
-                                                          times: [0, 0.25, 0.75, 1],
-                                                      }
+                                                        duration: 2.4,
+                                                        delay: 1.1,
+                                                        repeat: Infinity,
+                                                        repeatDelay: 0.4,
+                                                        ease: "easeInOut",
+                                                        times: [0, 0.25, 0.75, 1],
+                                                    }
                                             }
                                             className="mt-4 inline-flex items-center justify-center"
                                             style={{ color: accent }}
@@ -200,138 +200,136 @@ export default function Scroller({
                                     </div>
                                 </>
                             ) : (
-                            <div className="flex flex-col lg:flex-row items-center justify-center w-full max-w-[96rem] mx-auto gap-8 lg:gap-14">
-                                {/* Text column. Both columns are capped to
+                                <div className="flex flex-col lg:flex-row items-center justify-center w-full max-w-[96rem] mx-auto gap-8 lg:gap-14">
+                                    {/* Text column. Both columns are capped to
                                   their natural width and the pair is centered,
                                   so swapping the order per slide mirrors the
                                   layout without shifting it left or right. */}
-                                <div
-                                    className={`flex flex-col gap-4 w-full lg:w-auto lg:flex-[0_1_36rem] lg:max-w-xl relative z-20 ${diagramFirst ? "lg:order-2" : "lg:order-1"
-                                        }`}
-                                >
-                                    <motion.span
-                                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: false, amount: 0.35 }}
-                                        transition={{ duration: reducedMotion ? 0 : 0.4, ease: "easeOut" }}
-                                        className="font-mono text-[0.6875rem] tracking-[0.18em] uppercase"
-                                        style={{ color: accent }}
+                                    <div
+                                        className={`flex flex-col gap-4 w-full lg:w-auto lg:flex-[0_1_36rem] lg:max-w-xl relative z-20 ${diagramFirst ? "lg:order-2" : "lg:order-1"
+                                            }`}
                                     >
-                                        {name} — {tagline} · {counterLabel}
-                                    </motion.span>
-
-                                    <motion.h2
-                                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: false, amount: 0.35 }}
-                                        transition={{ duration: reducedMotion ? 0 : 0.5, ease: "easeOut" }}
-                                        className="font-display font-semibold text-3xl md:text-4xl lg:text-5xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
-                                        style={{ fontVariationSettings: "'opsz' 36" }}
-                                    >
-                                        {section.name}
-                                    </motion.h2>
-
-                                    {section.description && (
-                                        <motion.p
+                                        <motion.span
                                             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
                                             whileInView={{ opacity: 1, y: 0 }}
                                             viewport={{ once: false, amount: 0.35 }}
-                                            transition={{
-                                                duration: reducedMotion ? 0 : 0.5,
-                                                delay: reducedMotion ? 0 : 0.15,
-                                                ease: "easeOut",
-                                            }}
-                                            className="font-display italic font-normal text-xl md:text-2xl text-[#6f6c66] max-w-xl leading-[1.35]"
+                                            transition={{ duration: reducedMotion ? 0 : 0.4, ease: "easeOut" }}
+                                            className="font-mono text-[0.6875rem] tracking-[0.18em] uppercase"
+                                            style={{ color: accent }}
                                         >
-                                            {section.description}
-                                        </motion.p>
-                                    )}
+                                            {name} — {tagline} · {counterLabel}
+                                        </motion.span>
 
-                                    {bullets.length > 0 && (
-                                        <ul className="flex flex-col gap-2.5 max-w-xl mt-1">
-                                            {bullets.slice(0, 4).map((bullet, idx) => (
-                                                <motion.li
-                                                    key={`${stage}-${idx}`}
-                                                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-                                                    whileInView={{ opacity: 1, y: 0 }}
-                                                    viewport={{ once: false, amount: 0.35 }}
-                                                    transition={{
-                                                        duration: reducedMotion ? 0 : 0.4,
-                                                        delay: reducedMotion ? 0 : 0.2 + idx * 0.08,
-                                                        ease: "easeOut",
-                                                    }}
-                                                    className="flex items-start gap-3 text-[1.0625rem] text-[#1f1e1c] font-sans leading-[1.6]"
-                                                >
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className="mt-[0.875rem] block w-1.5 h-1.5 rounded-full shrink-0"
-                                                        style={{ backgroundColor: accent }}
-                                                    />
-                                                    <span>{bullet}</span>
-                                                </motion.li>
-                                            ))}
-                                        </ul>
-                                    )}
+                                        <motion.h2
+                                            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: false, amount: 0.35 }}
+                                            transition={{ duration: reducedMotion ? 0 : 0.5, ease: "easeOut" }}
+                                            className="font-display font-semibold text-3xl md:text-4xl lg:text-5xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
+                                            style={{ fontVariationSettings: "'opsz' 36" }}
+                                        >
+                                            {section.name}
+                                        </motion.h2>
 
-                                    <motion.div
-                                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: false, amount: 0.35 }}
-                                        transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
-                                        className="mt-5 flex flex-wrap items-center gap-4"
-                                    >
-                                        {ctaMode === "contact" ? (
-                                            <Link
-                                                href="/contact"
-                                                className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 text-white shadow-sm transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
-                                                style={{ backgroundColor: accent, borderColor: accent }}
+                                        {section.description && (
+                                            <motion.p
+                                                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                                                whileInView={{ opacity: 1, y: 0 }}
+                                                viewport={{ once: false, amount: 0.35 }}
+                                                transition={{
+                                                    duration: reducedMotion ? 0 : 0.5,
+                                                    delay: reducedMotion ? 0 : 0.15,
+                                                    ease: "easeOut",
+                                                }}
+                                                className="font-display italic font-normal text-xl md:text-2xl text-[#6f6c66] max-w-xl leading-[1.35]"
                                             >
-                                                Talk to engineering
-                                                <span aria-hidden="true" className="text-[0.9375rem] leading-none">→</span>
-                                            </Link>
-                                        ) : (
-                                            <>
-                                                <a
-                                                    href={`${brochureUrl}#zoom=150`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
+                                                {section.description}
+                                            </motion.p>
+                                        )}
+
+                                        {bullets.length > 0 && (
+                                            <ul className="flex flex-col gap-2.5 max-w-xl mt-1">
+                                                {bullets.slice(0, 4).map((bullet, idx) => (
+                                                    <motion.li
+                                                        key={`${stage}-${idx}`}
+                                                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                                                        whileInView={{ opacity: 1, y: 0 }}
+                                                        viewport={{ once: false, amount: 0.35 }}
+                                                        transition={{
+                                                            duration: reducedMotion ? 0 : 0.4,
+                                                            delay: reducedMotion ? 0 : 0.2 + idx * 0.08,
+                                                            ease: "easeOut",
+                                                        }}
+                                                        className="flex items-start gap-3 text-[1.0625rem] text-[#1f1e1c] font-sans leading-[1.6]"
+                                                    >
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className="mt-[0.875rem] block w-1.5 h-1.5 rounded-full shrink-0"
+                                                            style={{ backgroundColor: accent }}
+                                                        />
+                                                        <span>{bullet}</span>
+                                                    </motion.li>
+                                                ))}
+                                            </ul>
+                                        )}
+
+                                        <motion.div
+                                            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: false, amount: 0.35 }}
+                                            transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
+                                            className="mt-5 flex flex-wrap items-center gap-4"
+                                        >
+                                            {ctaMode === "contact" || stage === total ? (
+                                                <Link
+                                                    href="/contact"
                                                     className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 text-white shadow-sm transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
                                                     style={{ backgroundColor: accent, borderColor: accent }}
                                                 >
-                                                    View brochure
-                                                    <span aria-hidden="true" className="text-[0.9375rem] leading-none">↗</span>
-                                                </a>
-                                                <a
-                                                    href={`${powerpointUrl}#zoom=150`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
-                                                    style={{ borderColor: popAccent }}
-                                                >
-                                                    View slides
-                                                    <span aria-hidden="true" className="text-[0.9375rem] leading-none">↗</span>
-                                                </a>
-                                            </>
-                                        )}
-                                    </motion.div>
-                                </div>
+                                                    Talk to our engineers
+                                                    <span aria-hidden="true" className="text-[0.9375rem] leading-none">→</span>
+                                                </Link>
+                                            ) : (
+                                                <>
+                                                    <a
+                                                        href={`${powerpointUrl}#zoom=150`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 text-white shadow-sm transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
+                                                        style={{ backgroundColor: popAccent, borderColor: popAccent }}
+                                                    >
+                                                        View slides
+                                                    </a>
+                                                    <a
+                                                        href={`${brochureUrl}#zoom=150`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-2 font-sans text-[0.9375rem] font-medium tracking-tight px-6 py-3 bg-transparent text-[#1f1e1c] border transition-all duration-200 rounded-[3px] hover:-translate-y-0.5 hover:shadow-lg"
+                                                        style={{ borderColor: accent }}
+                                                    >
+                                                        View brochure
+                                                    </a>
+                                                </>
+                                            )}
+                                        </motion.div>
+                                    </div>
 
-                                {/* Diagram column — hidden on mobile/tablet.
+                                    {/* Diagram column — hidden on mobile/tablet.
                                   Animated diagrams add weight and motion that
                                   don't earn their keep on small screens; only
                                   the text column renders below the lg
                                   breakpoint. */}
-                                <motion.div
-                                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: false, amount: 0.3 }}
-                                    transition={{ duration: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
-                                    className={`hidden lg:flex lg:flex-[0_1_40rem] lg:max-w-[40rem] aspect-[4/3] relative z-10 items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
-                                        }`}
-                                >
-                                    <ProductDiagram accent={accent} focus={focusForSection(section.name)} />
-                                </motion.div>
-                            </div>
+                                    <motion.div
+                                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
+                                        whileInView={{ opacity: 1, scale: 1 }}
+                                        viewport={{ once: false, amount: 0.3 }}
+                                        transition={{ duration: reducedMotion ? 0 : 0.6, ease: "easeOut" }}
+                                        className={`hidden lg:flex lg:flex-[0_1_40rem] lg:max-w-[40rem] aspect-[4/3] relative z-10 items-center justify-center ${diagramFirst ? "lg:order-1" : "lg:order-2"
+                                            }`}
+                                    >
+                                        <ProductDiagram accent={accent} focus={focusForSection(section.name)} />
+                                    </motion.div>
+                                </div>
                             )}
                         </div>
                     );

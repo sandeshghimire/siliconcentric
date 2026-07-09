@@ -5,19 +5,19 @@ import ContactForm from "./ContactForm";
 export const metadata: Metadata = {
     title: "Contact",
     description:
-        "Tell us what you're building. An engineer reads every message — and an engineer answers it.",
+        "Tell us about your board. An engineer reads every message — and an engineer answers it.",
     alternates: { canonical: "/contact" },
     openGraph: {
         title: "Talk to engineering — SiliconCentric",
         description:
-            "Tell us what you're building. An engineer reads every message — and an engineer answers it.",
+            "Tell us about your board. An engineer reads every message — and an engineer answers it.",
         url: "https://siliconcentric.com/contact",
     },
     twitter: {
         card: "summary_large_image",
         title: "Talk to engineering — SiliconCentric",
         description:
-            "Tell us what you're building. An engineer reads every message — and an engineer answers it.",
+            "Tell us about your board. An engineer reads every message — and an engineer answers it.",
     },
 };
 
@@ -38,7 +38,7 @@ export default function ContactPage() {
                     className="animate-enter font-display font-semibold text-4xl md:text-5xl lg:text-6xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
                     style={{ fontVariationSettings: "'opsz' 36", animationDelay: "0.08s" }}
                 >
-                    Tell us what you&apos;re building.
+                    Tell us about your board.
                 </h1>
 
                 <p
