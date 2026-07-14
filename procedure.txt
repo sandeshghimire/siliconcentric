@@ -1,0 +1,418 @@
+# Adding a Projects Feature — Step-by-Step Procedure
+
+This document records every step taken to add the Projects pages
+(landing + per-project detail) to the SoCcentric marketing site.
+
+---
+
+## Overview
+
+The site is a static Next.js 16 App Router export (`output: 'export'`).
+We added:
+
+1. A **Projects landing page** at `/projects` — groups projects by
+   platform category in a flat card grid.
+2. A **dynamic project detail page** at `/projects/[slug]` — a
+   two-column article layout that fetches case-study content from YAML
+   at runtime.
+3. A **nav bar entry** — "Projects" between Sequoia and Contact, with
+   orange text.
+
+Three projects ship initially:
+
+| Slug                     | Platform                  | YAML                                                    |
+| ------------------------ | ------------------------- | ------------------------------------------------------- |
+| camera-pipeline          | Arches — NVIDIA Jetson    | `public/yaml/project/arches/camera-pipeline/...`       |
+| gateway-board-validation | Polaris — IV&V Product    | `public/yaml/project/polaris/gateway-board-validation/...` |
+| industrial-protocol-gateway | Zion — AMD Xilinx Zynq  | `public/yaml/project/zion/industrial-protocol-gateway/...` |
+
+---
+
+## Step 1 — Add the Projects nav item
+
+**File:** `src/components/Nav.tsx`
+
+Add a new entry to the `navItems` array, between Sequoia and Contact:
+
+```ts
+const navItems: NavItem[] = [
+  // ... existing platform items ...
+  { name: "Sequoia", href: "/sequoia", id: "sequoia", chipLabel: "Intel / AMD x86", accent: "#4a6478" },
+  { name: "Projects", href: "/projects", id: "projects", accent: "#cc785c" },
+  { name: "Contact", href: "/contact", id: "contact", accent: "#16181a" },
+];
+```
+
+Make the Projects link text orange in the desktop nav by adding a
+conditional class on the `<Link>`:
+
+```tsx
+className={`font-display font-semibold text-[0.9375rem] ... ${
+  item.id === "projects"
+    ? "text-[#cc785c] hover:text-[#b5654c]"
+    : "text-[#1f1e1c] hover:text-[#1f1e1c]/70"
+}`}
+```
+
+Do the same in the mobile menu panel `<Link>`:
+
+```tsx
+className={`... ${
+  item.id === "projects"
+    ? "text-[#cc785c]"
+    : isActive
+      ? "text-[#1f1e1c]"
+      : "text-[#1f1e1c]/70"
+}`}
+```
+
+Also add a solid background to the `<header>` so content doesn't show
+through behind the nav:
+
+```tsx
+<header className="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-3 select-none bg-[#faf9f5]">
+```
+
+---
+
+## Step 2 — Create the Projects landing page (server component)
+
+**File:** `src/app/projects/page.tsx`
+
+This is a server component that exports `metadata` (SEO, OG, Twitter)
+and renders the client component `ProjectsList`.
+
+```tsx
+import React from "react";
+import type { Metadata } from "next";
+import ProjectsList from "./ProjectsList";
+
+export const metadata: Metadata = {
+  title: "Projects",
+  description: "Selected SoCcentric engagements ...",
+  openGraph: { title: "Projects — SoCcentric", ... },
+  twitter: { card: "summary_large_image", ... },
+};
+
+export default function ProjectsPage() {
+  return (
+    <main id="main" className="w-full min-h-screen bg-[#faf9f5] pt-24 pb-16 px-6 md:px-12">
+      <div className="max-w-6xl w-full mx-auto flex flex-col gap-8">
+        {/* Kicker */}
+        <div className="animate-enter pb-4">
+          <span className="font-mono text-[0.625rem] tracking-[0.18em] text-[#cc785c] uppercase font-semibold">
+            SOCCENTRIC // PROJECTS
+          </span>
+        </div>
+        {/* Heading */}
+        <h1 className="animate-enter font-display font-semibold text-3xl md:text-4xl lg:text-5xl ...">
+          Selected engagements.
+        </h1>
+        {/* Subtitle — full width, no max-w constraint */}
+        <p className="animate-enter font-display italic font-normal text-base md:text-lg text-[#6f6c66] ...">
+          Production systems built on our six embedded platforms ...
+        </p>
+        {/* Project cards grouped by platform */}
+        <ProjectsList />
+      </div>
+    </main>
+  );
+}
+```
+
+Key decisions:
+- `max-w-6xl` container (wider than the platform pages' `max-w-5xl`)
+  to give the card grid room.
+- Subtitle has **no `max-w`** — full width as requested.
+- Kicker has **no border-b** — flat layout.
+- Uses the site's standard fonts: `font-display` (EB Garamond) for
+  headings, `font-mono` for the kicker, `font-sans` for body.
+
+---
+
+## Step 3 — Create the ProjectsList client component
+
+**File:** `src/app/projects/ProjectsList.tsx`
+
+A `"use client"` component that groups projects by platform category
+and renders them in a responsive card grid.
+
+### Data structure
+
+```ts
+interface ProjectMeta {
+  slug: string;
+  title: string;
+  summary: string;
+  tags: string[];
+}
+
+interface PlatformCategory {
+  platformId: string;
+  platformName: string;
+  platformHref: string;
+  accent: string;
+  projects: ProjectMeta[];
+}
+```
+
+### Categories array
+
+Three categories, one per platform, each with its accent color and
+project list:
+
+```ts
+const categories: PlatformCategory[] = [
+  {
+    platformId: "arches",
+    platformName: "Arches — NVIDIA Jetson",
+    platformHref: "/arches",
+    accent: "#0f7a4d",
+    projects: [ { slug: "camera-pipeline", title: "Camera Pipeline", ... } ],
+  },
+  {
+    platformId: "polaris",
+    platformName: "Polaris — IV&V Product",
+    platformHref: "/polaris",
+    accent: "#E7410E",
+    projects: [ { slug: "gateway-board-validation", ... } ],
+  },
+  {
+    platformId: "zion",
+    platformName: "Zion — AMD Xilinx Zynq",
+    platformHref: "/zion",
+    accent: "#6b4fd3",
+    projects: [ { slug: "industrial-protocol-gateway", ... } ],
+  },
+];
+```
+
+### Layout
+
+- Each category has a **header row**: accent dot + platform name (links
+  to the platform page) + project count on the right. No border-b.
+- Cards are in a **responsive grid**: `grid-cols-1 md:grid-cols-2
+  lg:grid-cols-3 gap-5`.
+- Cards are **flat** — no border, no shadow, no rounded corners, no
+  accent top bar. Just `hover:bg-white/60` for a subtle hover state.
+- Each card has: title (links to detail page), summary, tags, and a
+  "Read the case study →" link.
+- Uses `framer-motion` `whileInView` for staggered fade-in.
+
+---
+
+## Step 4 — Create the dynamic project detail route (server component)
+
+**File:** `src/app/projects/[slug]/page.tsx`
+
+This is a server component with `generateStaticParams` (required for
+`output: 'export'`) and `generateMetadata`.
+
+### Static project metadata
+
+```ts
+interface ProjectMeta {
+  slug: string;
+  title: string;
+  platform: string;
+  platformHref: string;
+  description: string;
+  yamlPath: string;       // e.g. "project/arches/camera-pipeline/camera-pipeline"
+  brochure: string;       // path to PDF
+  powerpoint: string;     // path to PDF
+}
+
+const projects: ProjectMeta[] = [ ... three entries ... ];
+```
+
+### generateStaticParams
+
+```ts
+export function generateStaticParams() {
+  return projects.map((p) => ({ slug: p.slug }));
+}
+```
+
+This pre-renders all three project pages at build time so the static
+export includes `/projects/camera-pipeline/index.html`,
+`/projects/gateway-board-validation/index.html`, and
+`/projects/industrial-protocol-gateway/index.html`.
+
+### generateMetadata
+
+```ts
+export async function generateMetadata({ params }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getProjectBySlug(slug);
+  if (!project) return {};
+  return { title: `${project.title} — Project`, description: project.description, ... };
+}
+```
+
+### Page component
+
+```tsx
+export default async function ProjectPage({ params }) {
+  const { slug } = await params;
+  const project = getProjectBySlug(slug);
+  if (!project) notFound();
+  return <ProjectDetail project={project} />;
+}
+```
+
+---
+
+## Step 5 — Create the ProjectDetail client component
+
+**File:** `src/app/projects/[slug]/ProjectDetail.tsx`
+
+A `"use client"` component that fetches the full case-study content
+from YAML at runtime and renders it as a two-column article.
+
+### Content fetching
+
+Uses the existing `useYamlContent` hook to fetch the YAML at runtime:
+
+```tsx
+const { doc } = useYamlContent(project.yamlPath);
+const sections = doc?.sections ?? [];
+const brochureUrl = doc?.brochure ?? project.brochure;
+const powerpointUrl = doc?.powerpoint ?? project.powerpoint;
+```
+
+The `yamlPath` is the path under `public/yaml/` without the `.yaml`
+extension, e.g. `project/arches/camera-pipeline/camera-pipeline`.
+
+### Layout
+
+- **Breadcrumb** at top: "← Projects" link back to `/projects`.
+- **Header**: platform kicker (mono, orange), project title (display
+  serif), description (italic serif).
+- **Two-column layout** (`flex-col lg:flex-row`):
+  - **Left column** (`article`, `flex-1 lg:max-w-3xl`): Each YAML
+    section rendered as a `<section>` with a numbered heading, italic
+    description, and bullet list. Sections are separated by `gap-10`.
+  - **Right column** (`aside`, `lg:w-72`): A sticky sidebar
+    (`lg:sticky lg:top-24`) with three blocks:
+    1. **Downloads** — View slides + View brochure buttons.
+    2. **Platform** — link back to the platform page.
+    3. **Sections** — anchor nav to each section.
+- Bottom padding `pb-32` for breathing room at the end of the page.
+
+### Fonts
+
+Uses the site's standard font tokens — same as every other page:
+- `font-display` (EB Garamond) for headings and italic descriptions.
+- `font-mono` (EB Garamond) for kickers, labels, section numbers.
+- `font-sans` (EB Garamond) for body text and links.
+
+No separate article fonts — the site uses EB Garamond everywhere.
+
+---
+
+## Step 6 — YAML content files
+
+**Location:** `public/yaml/project/<platform>/<slug>/<slug>.yaml`
+
+Each YAML file has this shape (consumed by `useYamlContent`):
+
+```yaml
+title: "Camera Pipeline"
+sections:
+  - name: "Problem Statement"
+    description: "The customer needed ..."
+    bullets:
+      - "Bullet one."
+      - "Bullet two."
+  - name: "Customer Requirements"
+    description: "..."
+    bullets: [ ... ]
+  # ... 9 sections total: Problem, Requirements, Architecture, Design,
+  # Implementation, Test, Deliverables, Conclusion, Lessons Learned
+```
+
+The section order maps 1:1 onto the article sections. Editing the
+YAML and re-deploying updates the live site — no rebuild needed.
+
+---
+
+## Step 7 — PDF assets
+
+Brochure and PowerPoint PDFs live in:
+
+```
+public/brochure/project/<platform>/<slug>/<slug>-brochure.pdf
+public/powerpoint/project/<platform>/<slug>/<slug>-powerpoint.pdf
+```
+
+These paths are referenced in the static metadata in
+`src/app/projects/[slug]/page.tsx` and can be overridden by the YAML's
+`brochure` / `powerpoint` fields.
+
+---
+
+## Step 8 — Build and lint verification
+
+After all files are created/modified:
+
+```sh
+npm run build    # next build → static export to out/
+npm run lint     # eslint
+```
+
+Both must pass with zero errors and zero warnings.
+
+The build output should show:
+
+```
+Route (app)
+├ ○ /projects
+├ ● /projects/[slug]
+│ ├ /projects/camera-pipeline
+│ ├ /projects/gateway-board-validation
+│ └ /projects/industrial-protocol-gateway
+```
+
+`○` = static, `●` = SSG with `generateStaticParams`.
+
+---
+
+## Files created
+
+| File | Type | Purpose |
+|------|------|---------|
+| `src/app/projects/page.tsx` | Server component | Projects landing page + metadata |
+| `src/app/projects/ProjectsList.tsx` | Client component | Category-grouped card grid |
+| `src/app/projects/[slug]/page.tsx` | Server component | Dynamic route + `generateStaticParams` + `generateMetadata` |
+| `src/app/projects/[slug]/ProjectDetail.tsx` | Client component | Two-column article layout with YAML content fetch |
+
+## Files modified
+
+| File | Change |
+|------|--------|
+| `src/components/Nav.tsx` | Added Projects nav item (orange text), solid `bg-[#faf9f5]` background |
+
+## Existing assets used (no changes needed)
+
+| Asset | Location |
+|-------|----------|
+| YAML content | `public/yaml/project/<platform>/<slug>/<slug>.yaml` |
+| Brochure PDFs | `public/brochure/project/<platform>/<slug>/<slug>-brochure.pdf` |
+| PowerPoint PDFs | `public/powerpoint/project/<platform>/<slug>/<slug>-powerpoint.pdf` |
+
+---
+
+## Adding a 4th project
+
+1. Add the YAML file at
+   `public/yaml/project/<platform>/<new-slug>/<new-slug>.yaml`.
+2. Add the brochure/powerpoint PDFs under
+   `public/brochure/project/<platform>/<new-slug>/` and
+   `public/powerpoint/project/<platform>/<new-slug>/`.
+3. Add a new entry to the `projects` array in
+   `src/app/projects/[slug]/page.tsx` (slug, title, platform, yamlPath,
+   brochure, powerpoint paths).
+4. Add a new entry to the appropriate category in
+   `src/app/projects/ProjectsList.tsx` (slug, title, summary, tags) —
+   or add a new `PlatformCategory` if it's a new platform.
+5. Run `npm run build && npm run lint` to verify.
