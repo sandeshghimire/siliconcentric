@@ -29,7 +29,7 @@ export default function ProjectsPage() {
     return (
         <main
             id="main"
-            className="w-full min-h-screen bg-[#faf9f5] pt-24 pb-16 px-6 md:px-12"
+            className="w-full min-h-screen bg-[#faf9f5] pt-24 pb-[200px] px-6 md:px-12"
         >
             <div className="max-w-6xl w-full mx-auto flex flex-col gap-8">
                 {/* Kicker */}

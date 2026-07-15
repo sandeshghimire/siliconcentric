@@ -124,7 +124,7 @@ export default function Scroller({
                         <div
                             key={stage}
                             id={`slide-${stage}`}
-                            className={`scroll-slide relative w-full min-h-screen flex items-center px-6 md:px-14 lg:px-20 py-12 overflow-hidden ${isHero ? "hero-slide" : ""}`}
+                            className={`scroll-slide relative w-full min-h-screen flex items-center px-6 md:px-14 lg:px-20 pt-12 pb-24 overflow-hidden ${isHero ? "hero-slide" : ""}`}
                         >
                             <SlideBackground />
                             {isHero ? (

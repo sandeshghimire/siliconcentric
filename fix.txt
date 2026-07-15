@@ -1,0 +1,90 @@
+CHANGES MADE — SoCcentric Marketing Site
+==========================================
+
+1. src/data/projects.ts (NEW FILE)
+   - Build-time project scanner that auto-discovers all project YAML files
+     from public/yaml/project/<platform>/<slug>/<slug>.yaml
+   - Reads metadata (title, platform, platformId, platformHref, summary,
+     tags) directly from each YAML file — no hardcoded project list
+   - Auto-discovers brochure/powerpoint PDFs from
+     public/brochure/project/<platform>/<slug>/ and
+     public/powerpoint/project/<platform>/<slug>/
+   - Exports: projects, getProjectBySlug(), getProjectCategories()
+   - Projects grouped into platform categories preserving platform order
+     from platforms.ts; unknown platformIds go under "Other"
+
+2. src/app/projects/ProjectsList.tsx (MODIFIED)
+   - Removed hardcoded `categories` array (3 projects, missing ugv-control-platform)
+   - Now accepts `categories` as a prop from the parent page
+   - Imports `ProjectCategory` type from `@/data/projects`
+   - Changed `project.summary` to `project.description` to match the
+     shared `ProjectMeta` interface
+
+3. src/app/projects/page.tsx (MODIFIED)
+   - Imports `getProjectCategories` from `@/data/projects`
+   - Passes `getProjectCategories()` to `<ProjectsList categories={...} />`
+   - Bottom padding: pb-16 → pb-[200px] (footer clearance)
+
+4. src/app/projects/[slug]/page.tsx (MODIFIED)
+   - Removed hardcoded `projects` array and `ProjectMeta` interface
+   - Imports `projects` and `getProjectBySlug` from `@/data/projects`
+   - `generateStaticParams()` now auto-generates a page for every
+     discovered project YAML (was hardcoded to 3, now picks up all)
+
+5. src/app/projects/[slug]/ProjectDetail.tsx (MODIFIED)
+   - Removed duplicated `ProjectMeta` interface
+   - Imports `ProjectMeta` type from `@/data/projects`
+   - Bottom padding: pb-32 → pb-[200px] (footer clearance)
+
+6. src/app/contact/page.tsx (MODIFIED)
+   - Bottom padding: pb-16 → pb-[200px] (footer clearance)
+
+7. src/app/layout.tsx (MODIFIED)
+   - Removed `h-full` class from `<html>` element
+   - Changed `<body>` class from `min-h-full` to `min-h-screen`
+   - These changes allow html/body to grow with content on scrolling
+     pages while still providing full-viewport baseline for scroll-snap
+
+8. src/app/globals.css (MODIFIED)
+   - Changed `html, body { height: 100%; }` to `min-height: 100%`
+   - Root cause fix: `height: 100%` locked html/body to viewport height,
+     preventing scrolling on project/contact pages and making the
+     pb-[200px] bottom padding ineffective (it was clipped inside a
+     fixed-height container). `min-height: 100%` lets the elements grow
+     with content while still providing the full-viewport baseline
+     needed by the scroll-snap platform pages.
+
+9. src/components/PlatformPage.tsx (MODIFIED)
+   - Scroll slide padding: `py-12` → `pt-12 pb-24` (footer clearance
+     on the last slide of platform pages)
+
+10. src/app/page.tsx (MODIFIED)
+    - Scroll slide padding: `py-12` → `pt-12 pb-24` (footer clearance
+     on the last slide of the home page)
+
+11. public/yaml/project/arches/camera-pipeline/camera-pipeline.yaml (MODIFIED)
+    - Added metadata fields: platform, platformId, platformHref, summary, tags
+
+12. public/yaml/project/arches/ugv-control-platform/ugv-control-platform.yaml (MODIFIED)
+    - Added metadata fields: platform, platformId, platformHref, summary, tags
+
+13. public/yaml/project/zion/industrial-protocol-gateway/industrial-protocol-gateway.yaml (MODIFIED)
+    - Added metadata fields: platform, platformId, platformHref, summary, tags
+
+14. public/yaml/project/polaris/gateway-board-validation/gateway-board-validation.yaml (NEW FILE)
+    - Created missing YAML content file (brochure + powerpoint PDFs existed
+      but no YAML content file was present)
+    - Full case-study content: Problem Statement, Customer Requirements,
+      Architecture, Design, Implementation, Test and Verification,
+      Deliverables, Conclusion, Lessons Learned
+    - Includes metadata fields: platform, platformId, platformHref, summary, tags
+
+SUMMARY
+-------
+- Eliminated all hardcoded project lists from the codebase
+- Adding a new project = drop a YAML file in public/yaml/project/<platform>/<slug>/
+  + optional PDFs — no TypeScript edits needed
+- Fixed the fixed footer (StatusLine) overlapping page content on all
+  scrolling pages (projects, project detail, contact)
+- Root cause was `height: 100%` on html/body in globals.css locking
+  the page to viewport height and preventing scroll

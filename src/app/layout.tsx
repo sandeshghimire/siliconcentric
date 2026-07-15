@@ -68,9 +68,9 @@ export default function RootLayout({
     return (
         <html
             lang="en"
-            className={`${ebGaramond.variable} h-full antialiased`}
+            className={`${ebGaramond.variable} antialiased`}
         >
-            <body className="min-h-full flex flex-col bg-[#faf9f5] text-[#1f1e1c]">
+            <body className="min-h-screen flex flex-col bg-[#faf9f5] text-[#1f1e1c]">
                 <ClientShell>{children}</ClientShell>
             </body>
         </html>
