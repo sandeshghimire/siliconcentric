@@ -58,12 +58,12 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                         {project.platform}
                     </span>
                     <h1
-                        className="font-display font-semibold text-3xl md:text-4xl lg:text-5xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05] mt-3"
+                        className="font-display font-semibold text-[2.55rem] md:text-[3.825rem] lg:text-[5.1rem] text-[#1f1e1c] tracking-[-0.02em] leading-[1.02] mt-3"
                         style={{ fontVariationSettings: "'opsz' 36" }}
                     >
                         {project.title}
                     </h1>
-                    <p className="font-display italic font-normal text-base md:text-lg text-[#6f6c66] mt-4 max-w-3xl leading-[1.4]">
+                    <p className="font-display italic font-normal text-[1.0625rem] md:text-[1.275rem] lg:text-[1.59375rem] text-[#6f6c66] mt-4 max-w-3xl leading-[1.35]">
                         {project.description}
                     </p>
                 </header>
@@ -98,7 +98,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                                         {String(i + 1).padStart(2, "0")}
                                     </span>
                                     <h2
-                                        className="font-display font-semibold text-xl md:text-2xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.1]"
+                                        className="font-display font-semibold text-[1.59375rem] md:text-[1.9125rem] lg:text-[2.55rem] text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
                                         style={{ fontVariationSettings: "'opsz' 36" }}
                                     >
                                         {section.name}
@@ -107,7 +107,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
 
                                 {/* Section description */}
                                 {section.description && (
-                                    <p className="font-display italic font-normal text-base text-[#6f6c66] leading-[1.4] max-w-2xl">
+                                    <p className="font-display italic font-normal text-[1.0625rem] md:text-[1.275rem] text-[#6f6c66] leading-[1.35] max-w-2xl">
                                         {section.description}
                                     </p>
                                 )}
@@ -118,11 +118,11 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                                         {section.bullets.map((bullet, idx) => (
                                             <li
                                                 key={idx}
-                                                className="flex items-start gap-3 text-[0.9375rem] text-[#1f1e1c] font-sans leading-[1.6]"
+                                                className="flex items-start gap-3 text-[0.903125rem] text-[#1f1e1c] font-sans leading-[1.6]"
                                             >
                                                 <span
                                                     aria-hidden="true"
-                                                    className="mt-[0.8125rem] block w-1.5 h-1.5 rounded-full shrink-0 bg-[#cc785c]"
+                                                    className="mt-[0.875rem] block w-1.5 h-1.5 rounded-full shrink-0 bg-[#cc785c]"
                                                 />
                                                 <span>{bullet}</span>
                                             </li>

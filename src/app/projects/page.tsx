@@ -41,7 +41,7 @@ export default function ProjectsPage() {
 
                 {/* Heading */}
                 <h1
-                    className="animate-enter font-display font-semibold text-3xl md:text-4xl lg:text-5xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
+                    className="animate-enter font-display font-semibold text-[2.55rem] md:text-[3.825rem] lg:text-[5.1rem] text-[#1f1e1c] tracking-[-0.02em] leading-[1.02]"
                     style={{ fontVariationSettings: "'opsz' 36", animationDelay: "0.08s" }}
                 >
                     Selected engagements.
@@ -50,7 +50,7 @@ export default function ProjectsPage() {
                 {/* Subtitle */}
                 <p
                     style={{ animationDelay: "0.16s" }}
-                    className="animate-enter font-display italic font-normal text-base md:text-lg text-[#6f6c66] -mt-4 leading-[1.4]"
+                    className="animate-enter font-display italic font-normal text-[1.0625rem] md:text-[1.275rem] lg:text-[1.59375rem] text-[#6f6c66] -mt-4 leading-[1.35]"
                 >
                     Production validation systems built on Polaris — from
                     independent carrier-board validation to full IV&amp;V campaigns
