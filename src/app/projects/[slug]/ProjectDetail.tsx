@@ -51,19 +51,19 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
 
                 {/* Header */}
                 <header
-                    className="animate-enter border-b border-[#e8e3d8] pb-6"
+                    className="animate-enter w-full border-b border-[#e8e3d8] pb-6"
                     style={{ animationDelay: "0.08s" }}
                 >
                     <span className="font-mono text-[0.5625rem] tracking-[0.18em] text-[#cc785c] uppercase font-semibold">
                         {project.platform}
                     </span>
                     <h1
-                        className="font-display font-semibold text-[2.55rem] md:text-[3.825rem] lg:text-[5.1rem] text-[#1f1e1c] tracking-[-0.02em] leading-[1.02] mt-3"
+                        className="w-full font-display font-semibold text-4xl md:text-5xl lg:text-6xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.02] mt-3"
                         style={{ fontVariationSettings: "'opsz' 36" }}
                     >
                         {project.title}
                     </h1>
-                    <p className="font-display italic font-normal text-[1.0625rem] md:text-[1.275rem] lg:text-[1.59375rem] text-[#6f6c66] mt-4 max-w-3xl leading-[1.35]">
+                    <p className="w-full font-display italic font-normal text-xl md:text-2xl lg:text-3xl text-[#6f6c66] mt-4 leading-[1.35]">
                         {project.description}
                     </p>
                 </header>
@@ -98,7 +98,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                                         {String(i + 1).padStart(2, "0")}
                                     </span>
                                     <h2
-                                        className="font-display font-semibold text-[1.59375rem] md:text-[1.9125rem] lg:text-[2.55rem] text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
+                                        className="font-display font-semibold text-2xl md:text-3xl lg:text-4xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.05]"
                                         style={{ fontVariationSettings: "'opsz' 36" }}
                                     >
                                         {section.name}
@@ -107,7 +107,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
 
                                 {/* Section description */}
                                 {section.description && (
-                                    <p className="font-display italic font-normal text-[1.0625rem] md:text-[1.275rem] text-[#6f6c66] leading-[1.35] max-w-2xl">
+                                    <p className="font-display italic font-normal text-xl md:text-2xl text-[#6f6c66] leading-[1.35] max-w-2xl">
                                         {section.description}
                                     </p>
                                 )}
@@ -118,7 +118,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                                         {section.bullets.map((bullet, idx) => (
                                             <li
                                                 key={idx}
-                                                className="flex items-start gap-3 text-[0.903125rem] text-[#1f1e1c] font-sans leading-[1.6]"
+                                                className="flex items-start gap-3 text-base text-[#1f1e1c] font-sans leading-[1.6]"
                                             >
                                                 <span
                                                     aria-hidden="true"
@@ -134,8 +134,8 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                     </article>
 
                     {/* Sidebar — sticky on desktop */}
-                    <aside className="w-full lg:w-72 lg:shrink-0">
-                        <div className="lg:sticky lg:top-24 flex flex-col gap-6">
+                    <aside className="w-full lg:w-72 lg:shrink-0 lg:sticky lg:top-24 lg:self-start">
+                        <div className="flex flex-col gap-6">
                             {/* Downloads */}
                             <div className="flex flex-col gap-3">
                                 <h3 className="font-mono text-[0.5625rem] tracking-[0.18em] uppercase text-[#6f6c66] font-semibold">

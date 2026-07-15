@@ -53,7 +53,7 @@ export default function ProjectsList({ categories }: ProjectsListProps) {
                                 className="group relative flex flex-col p-5 md:p-6 hover:bg-white/60 transition-colors duration-200"
                             >
                                 {/* Title */}
-                                <h3 className="font-display font-semibold text-[1.275rem] md:text-[1.59375rem] text-[#1f1e1c] tracking-[-0.02em] leading-[1.1] mb-2">
+                                <h3 className="font-display font-semibold text-xl md:text-2xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.1] mb-2">
                                     <Link
                                         href={`/projects/${project.slug}`}
                                         className="hover:text-[#cc785c] transition-colors duration-200"
@@ -63,7 +63,7 @@ export default function ProjectsList({ categories }: ProjectsListProps) {
                                 </h3>
 
                                 {/* Summary */}
-                                <p className="font-sans text-[0.903125rem] text-[#1f1e1c] leading-[1.6] mb-4 flex-1">
+                                <p className="font-sans text-base text-[#1f1e1c] leading-[1.6] mb-4 flex-1">
                                     {project.summary}
                                 </p>
 
