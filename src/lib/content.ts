@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { load } from "js-yaml";
 
-// A single content section in a YAML file. Maps 1:1 onto a slide:
+// A single content section. Maps 1:1 onto a slide:
 // name -> heading, description -> subtitle, bullets -> bullets.
 export interface ContentSection {
     name: string;
@@ -26,18 +26,51 @@ export interface ContentDoc {
     sections: ContentSection[];
 }
 
+// Returned when a YAML file is missing or unreadable so the build never
+// crashes — the page renders a single placeholder slide instead of going
+// dark. Kept as a shared constant so every fallback renders identically.
+const MISSING_SECTION: ContentSection = {
+    name: "Content unavailable",
+    description:
+        "This page's content file could not be loaded. The site stays up; copy will appear here once the YAML is restored.",
+};
+
+export const MISSING_CONTENT_DOC: ContentDoc = {
+    sections: [MISSING_SECTION],
+};
+
+function isContentDoc(value: unknown): value is ContentDoc {
+    return (
+        !!value &&
+        typeof value === "object" &&
+        Array.isArray((value as ContentDoc).sections)
+    );
+}
+
 /**
- * Loads and parses public/yaml/<slug>.yaml at build time. Throws if the file
- * is missing or malformed — a content error should fail the build loudly
- * rather than ship an empty page.
+ * Loads and parses public/yaml/<slug>.yaml at build time. Never throws: a
+ * missing or malformed file degrades to a placeholder doc so the static
+ * export still succeeds and the page renders instead of crashing the app.
  */
 export function loadContent(slug: string): ContentDoc {
     const file = path.join(process.cwd(), "public", "yaml", `${slug}.yaml`);
-    const raw = fs.readFileSync(file, "utf8");
-    const parsed = load(raw) as ContentDoc | undefined;
 
-    if (!parsed || !Array.isArray(parsed.sections) || parsed.sections.length === 0) {
-        throw new Error(`Invalid or empty YAML content in ${slug}.yaml`);
+    let raw: string;
+    try {
+        raw = fs.readFileSync(file, "utf8");
+    } catch {
+        return { ...MISSING_CONTENT_DOC };
+    }
+
+    let parsed: unknown;
+    try {
+        parsed = load(raw);
+    } catch {
+        return { ...MISSING_CONTENT_DOC };
+    }
+
+    if (!isContentDoc(parsed) || parsed.sections.length === 0) {
+        return { ...MISSING_CONTENT_DOC };
     }
 
     return parsed;

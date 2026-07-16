@@ -85,8 +85,9 @@ const YAML_ROOT = path.join(process.cwd(), "public", "yaml", "project");
  * expected to live at project/<platformId>/<slug>/<slug>.yaml — the slug
  * is the directory name, and the YAML filename must match the directory name.
  *
- * Returns all discovered projects sorted by platformId then slug. Throws if
- * a YAML file is missing required fields or has no sections.
+ * Returns all discovered projects sorted by platformId then slug. Never
+ * throws: a missing or malformed YAML file is skipped (with a warning) so one
+ * bad file never takes down the whole projects page or the static export.
  */
 export function discoverProjects(): ProjectMeta[] {
     if (!fs.existsSync(YAML_ROOT)) return [];
@@ -106,13 +107,28 @@ export function discoverProjects(): ProjectMeta[] {
             const yamlFile = path.join(projectDir, `${slug}.yaml`);
             if (!fs.existsSync(yamlFile)) continue;
 
-            const raw = fs.readFileSync(yamlFile, "utf8");
-            const parsed = load(raw) as ProjectYamlDoc | undefined;
+            let raw: string;
+            try {
+                raw = fs.readFileSync(yamlFile, "utf8");
+            } catch {
+                // File vanished between the existsSync check and the read —
+                // skip it rather than crashing the build.
+                continue;
+            }
+
+            let parsed: ProjectYamlDoc | undefined;
+            try {
+                parsed = load(raw) as ProjectYamlDoc | undefined;
+            } catch {
+                console.warn(`[projects] Skipping unparseable YAML: ${path.relative(process.cwd(), yamlFile)}`);
+                continue;
+            }
 
             if (!parsed || !parsed.title || !parsed.platform || !parsed.sections) {
-                throw new Error(
-                    `Project YAML ${path.relative(process.cwd(), yamlFile)} is missing required fields (title, platform, sections).`
+                console.warn(
+                    `[projects] Skipping YAML missing required fields (title, platform, sections): ${path.relative(process.cwd(), yamlFile)}`
                 );
+                continue;
             }
 
             // Derive paths from the file location so the YAML doesn't need
