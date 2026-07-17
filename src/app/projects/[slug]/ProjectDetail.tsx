@@ -103,6 +103,25 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                         </p>
                     )}
 
+                    {/* Summary — rendered before the numbered sections. */}
+                    {doc?.summary && (
+                        <motion.section
+                            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{
+                                duration: reducedMotion ? 0 : 0.5,
+                                delay: reducedMotion ? 0 : 0.08,
+                                ease: "easeOut",
+                            }}
+                            className="flex flex-col gap-3"
+                        >
+                            <p className="font-display italic font-normal text-xl md:text-2xl text-[#1f1e1c] leading-[1.4] w-full">
+                                {doc.summary}
+                            </p>
+                        </motion.section>
+                    )}
+
                     {sections.map((section, i) => (
                         <motion.section
                             key={i}

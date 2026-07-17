@@ -44,7 +44,7 @@ export default function ProjectsPage() {
                     className="animate-enter font-display font-semibold text-4xl md:text-5xl lg:text-6xl text-[#1f1e1c] tracking-[-0.02em] leading-[1.02]"
                     style={{ fontVariationSettings: "'opsz' 36", animationDelay: "0.08s" }}
                 >
-                    Selected engagements.
+                    Previous Projects
                 </h1>
 
                 {/* Subtitle */}
@@ -52,9 +52,7 @@ export default function ProjectsPage() {
                     style={{ animationDelay: "0.16s" }}
                     className="animate-enter font-display italic font-normal text-xl md:text-2xl lg:text-3xl text-[#6f6c66] -mt-4 leading-[1.35]"
                 >
-                    Production validation systems built on Polaris — from
-                    independent carrier-board validation to full IV&amp;V campaigns
-                    with oscilloscope-correlated evidence.
+                    10+ years in the industry, here are some of the projects we have successfully completed for our clients. Each project is a testament to our commitment to quality, innovation, and client satisfaction.
                 </p>
 
                 {/* Project cards */}

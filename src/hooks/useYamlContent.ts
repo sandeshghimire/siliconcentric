@@ -14,6 +14,7 @@ export interface YamlSection {
 // The shape of every file in public/yaml/*.yaml.
 export interface YamlDoc {
     title?: string;
+    summary?: string;
     brochure?: string;
     powerpoint?: string;
     sections: YamlSection[];
