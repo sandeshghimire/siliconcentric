@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EB_Garamond } from "next/font/google";
 import "./globals.css";
 import ClientShell from "@/components/ClientShell";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 // EB Garamond is the single typeface across the whole site — display,
 // body, and mono all resolve to it via the CSS font tokens in
@@ -71,6 +72,7 @@ export default function RootLayout({
             className={`${ebGaramond.variable} antialiased`}
         >
             <body className="min-h-screen flex flex-col bg-[#faf9f5] text-[#1f1e1c]">
+                <GoogleAnalytics />
                 <ClientShell>{children}</ClientShell>
             </body>
         </html>
