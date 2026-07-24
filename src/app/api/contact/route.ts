@@ -89,6 +89,13 @@ function buildTransport() {
     const secure = Number.isFinite(port)
         ? port === 465
         : encryption === "SSL/TLS";
+    // Some shared hosts (e.g. eigbox/Endurance) serve a provider wildcard cert
+    // (*.eigbox.net) on the customer mail hostname (mail.soccentric.com), so the
+    // hostname won't match the cert. Set SMTP_TLS_REJECT_UNAUTHORIZED=false to
+    // connect over TLS without failing that hostname/cert mismatch. Defaults to
+    // strict validation.
+    const rejectUnauthorized =
+        process.env.SMTP_TLS_REJECT_UNAUTHORIZED?.toLowerCase() !== "false";
     return {
         ok: true as const,
         transporter: nodemailer.createTransport({
@@ -98,6 +105,7 @@ function buildTransport() {
             auth: { user, pass },
             // STARTTLS upgrade for 587 when encryption expects TLS.
             requireTLS: encryption === "STARTTLS" || encryption === "SSL/TLS",
+            tls: { rejectUnauthorized },
         }),
     };
 }
